@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeighborNet - Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ── CSS Variables ── */
+    :root {
+      --orange: #ff7a00;
+      --orange-light: #fff3e6;
+      --orange-hover: #e06a00;
+      --navy: #1a1a2e;
+      --text: #2d2d2d;
+      --text-muted: #888;
+      --bg: #f0ede8;
+      --white: #ffffff;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.07);
+      --shadow-md: 0 4px 20px rgba(0,0,0,0.10);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: linear-gradient(160deg, #fff8f0 0%, #ffe0b2 35%, #ffd0a0 60%, #ffb870 100%);
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cpolygon points='60,5 5,45 115,45' fill='%23e07830' opacity='0.15'/%3E%3Crect x='15' y='45' width='90' height='55' rx='3' fill='%23f0a060' opacity='0.15'/%3E%3Crect x='50' y='65' width='20' height='35' rx='2' fill='%23c06820' opacity='0.18'/%3E%3Crect x='25' y='55' width='18' height='16' rx='2' fill='%23ffd090' opacity='0.22'/%3E%3Crect x='77' y='55' width='18' height='16' rx='2' fill='%23ffd090' opacity='0.22'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 80'%3E%3Cpolygon points='45,4 2,38 88,38' fill='%23d06828' opacity='0.12'/%3E%3Crect x='8' y='38' width='74' height='42' rx='3' fill='%23e89050' opacity='0.12'/%3E%3Crect x='34' y='54' width='22' height='26' rx='2' fill='%23b05820' opacity='0.15'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cg transform='rotate(-35,40,40)' opacity='0.09'%3E%3Cellipse cx='20' cy='20' rx='14' ry='14' fill='none' stroke='%23d06820' stroke-width='6'/%3E%3Crect x='28' y='14' width='46' height='12' rx='4' fill='%23d06820'/%3E%3C/g%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 80'%3E%3Cpolygon points='30,5 10,42 22,42 20,75 40,38 28,38' fill='%23ff9820' opacity='0.10'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cg opacity='0.08' fill='%23c05818'%3E%3Ccircle cx='40' cy='40' r='14'/%3E%3Ccircle cx='40' cy='40' r='8' fill='%23fff8f0'/%3E%3Crect x='37' y='4' width='6' height='16' rx='3'/%3E%3Crect x='37' y='60' width='6' height='16' rx='3'/%3E%3Crect x='4' y='37' width='16' height='6' rx='3'/%3E%3Crect x='60' y='37' width='16' height='6' rx='3'/%3E%3C/g%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 80'%3E%3Cpath d='M30 10 Q50 40 50 55 A20 20 0 0 1 10 55 Q10 40 30 10Z' fill='%234090d0' opacity='0.08'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='20' cy='20' r='3' fill='%23ff9040' opacity='0.15'/%3E%3Ccircle cx='80' cy='30' r='2' fill='%23ff9040' opacity='0.12'/%3E%3Ccircle cx='50' cy='80' r='4' fill='%23ff9040' opacity='0.10'/%3E%3Ccircle cx='10' cy='70' r='2.5' fill='%23ff9040' opacity='0.13'/%3E%3C/svg%3E");
+      background-size: 220px 180px, 160px 145px, 120px 120px, 70px 110px, 110px 110px, 80px 110px, 150px 150px;
+      background-position: calc(100% - 40px) calc(100% - 20px), 5% 70%, 85% 15%, 90% 55%, 30% 35%, 8% 40%, 0% 0%;
+      background-repeat: no-repeat;
+      animation: floatBg 18s ease-in-out infinite alternate;
+    }
+    @keyframes floatBg {
+      0%   { transform: translateY(0px) scale(1); }
+      50%  { transform: translateY(-8px) scale(1.01); }
+      100% { transform: translateY(4px) scale(0.99); }
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: transparent;
+      background-image: radial-gradient(circle, rgba(200,120,50,0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 32px;
+      background: rgba(255,255,255,0.85); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .brand-icon {
+      width: 40px; height: 40px;
+      background: var(--orange);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .brand-text h2 {
+      font-size: 16px; font-weight: 800; color: var(--text); line-height: 1;
+    }
+    .brand-text p {
+      font-size: 10px; color: var(--text-muted); font-weight: 500; margin-top: 1px;
+    }
+    .navbar-right {
+      display: flex; align-items: center; gap: 12px;
+    }
+    #langSelect {
+      font-size: 12px; padding: 6px 10px;
+      border-radius: 8px; border: 1px solid #e0e0e0;
+      background: #fafafa; cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+    }
+    .auth-btn {
+      font-size: 12px; font-weight: 700;
+      padding: 7px 16px; border-radius: 20px;
+      border: none; cursor: pointer;
+      font-family: 'Poppins', sans-serif; transition: 0.2s;
+    }
+    .btn-login    { background: var(--orange); color: #fff; }
+    .btn-login:hover  { background: var(--orange-hover); }
+    .btn-logout   { background: #f0f0f0; color: #333; }
+    .btn-logout:hover { background: #ddd; }
+    .btn-register { background: var(--orange-light); color: var(--orange); border: 1.5px solid var(--orange); }
+    .btn-register:hover { background: var(--orange); color: #fff; }
+    #userGreeting { font-size: 13px; color: #555; font-weight: 600; }
+    .nav-auth { display: flex; align-items: center; gap: 8px; }
+    .admin-contact-btn {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700;
+      padding: 7px 14px; border-radius: 20px;
+      background: var(--orange-light); color: var(--orange);
+      border: 1.5px solid var(--orange);
+      cursor: pointer; text-decoration: none;
+      font-family: 'Poppins', sans-serif; transition: 0.2s;
+      white-space: nowrap;
+    }
+    .admin-contact-btn:hover { background: var(--orange); color: #fff; }
+
+    /* ── MAIN ── */
+    .main-container {
+      flex: 1;
+      max-width: 1200px;
+      width: 94%;
+      margin: 28px auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ── SEARCH BAR ── */
+    .search-card {
+      background: rgba(255,255,255,0.85); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-radius: var(--radius);
+      padding: 22px 28px;
+      box-shadow: var(--shadow-sm);
+    }
+    .search-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .search-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .search-select-wrap {
+      flex: 1;
+      min-width: 200px;
+    }
+    #searchCategory {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #e8e8e8;
+      font-size: 13px;
+      font-family: 'Poppins', sans-serif;
+      background: #fafafa;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+    #searchCategory:focus { border-color: var(--orange); }
+    #searchBtn {
+      background: var(--orange);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 22px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Poppins', sans-serif;
+      cursor: pointer;
+      transition: 0.2s;
+      white-space: nowrap;
+      display: flex; align-items: center; gap: 6px;
+    }
+    #searchBtn:hover { background: var(--orange-hover); transform: translateY(-1px); }
+    #savedLocationInfo {
+      font-size: 11px; color: var(--text-muted);
+      margin-top: 8px; display: flex; align-items: center; gap: 4px;
+    }
+
+    /* ── TAB SWITCHER ── */
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+    }
+    .tab-pill {
+      padding: 9px 20px;
+      border-radius: 24px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Poppins', sans-serif;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .tab-pill.active {
+      background: var(--orange);
+      color: white;
+    }
+    .tab-pill:not(.active) {
+      background: rgba(255,255,255,0.85); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      color: var(--text-muted);
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-pill:not(.active):hover {
+      background: var(--orange-light);
+      color: var(--orange);
+    }
+
+    /* ── TAB PANELS ── */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── CATEGORY GRID ── */
+    .cat-section-header {
+      margin-bottom: 18px;
+    }
+    .cat-section-header h2 {
+      font-size: 22px; font-weight: 800; color: var(--text);
+    }
+    .cat-section-header p {
+      font-size: 13px; color: var(--text-muted); margin-top: 2px;
+    }
+    /* ── ENHANCED CATEGORY GRID ── */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 900px) { .category-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 500px) { .category-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
+
+    .cat-card {
+      background: rgba(255,255,255,0.92);
+      border-radius: 20px;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(.34,1.56,.64,1), box-shadow 0.22s ease, border-color 0.18s;
+      box-shadow: 0 2px 12px rgba(180,80,10,0.07);
+      border: 2px solid transparent;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .cat-card:hover {
+      transform: translateY(-6px) scale(1.025);
+      box-shadow: 0 16px 40px rgba(180,80,10,0.16);
+      border-color: var(--orange);
+    }
+    .cat-card:hover .cat-illu svg {
+      transform: scale(1.06) translateY(-4px);
+    }
+    .cat-card:hover .cat-illu-bg {
+      opacity: 1;
+    }
+    .cat-card.active {
+      border-color: var(--orange);
+      background: #fffaf4;
+    }
+
+    /* Illustration area — compact avatar/icon style */
+    .cat-illu {
+      width: 100%;
+      height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 10px 0 4px;
+    }
+    .cat-illu svg {
+      width: 72px;
+      height: 72px;
+      transition: transform 0.32s cubic-bezier(.34,1.56,.64,1);
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.14));
+      /* Crop to head+shoulders: shift SVG viewBox visually via clip */
+      clip-path: circle(38px at 50% 50%);
+      border-radius: 50%;
+    }
+    .cat-illu-bg {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px 18px 0 0;
+      opacity: 0.5;
+      transition: opacity 0.2s;
+    }
+
+    /* Floating sparkle particles on hover */
+    .cat-card .spark {
+      position: absolute;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--orange);
+      opacity: 0;
+      pointer-events: none;
+      top: 40%; left: 50%;
+      animation: none;
+    }
+    .cat-card:hover .spark { animation: sparkFloat 0.9s ease-out forwards; }
+    .cat-card:hover .spark:nth-child(2) { animation-delay: 0.1s; left: 30%; background: #ffd54f; }
+    .cat-card:hover .spark:nth-child(3) { animation-delay: 0.18s; left: 70%; top: 30%; background: #ff8a65; }
+    @keyframes sparkFloat {
+      0%   { opacity: 1; transform: translate(0,0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--sx,0px), -40px) scale(0.3); }
+    }
+    .spark:nth-child(1) { --sx: -12px; }
+    .spark:nth-child(2) { --sx: 8px; }
+    .spark:nth-child(3) { --sx: 14px; }
+
+    /* Card text area */
+    .cat-body {
+      padding: 14px 16px 16px;
+      flex: 1;
+    }
+    .cat-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cat-card h3 {
+      font-size: 15px; font-weight: 800; color: var(--text); margin: 0;
+    }
+    .cat-card .cat-hindi {
+      font-size: 11px; color: var(--text-muted); font-weight: 500;
+    }
+    .cat-card p {
+      font-size: 11.5px; color: #999; margin-top: 5px; line-height: 1.45;
+    }
+
+    .cat-badge {
+      position: absolute;
+      top: 11px; right: 11px;
+      background: var(--orange);
+      color: white;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 20px;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(255,122,0,0.35);
+    }
+
+    /* Staggered entrance animation */
+    @keyframes cardReveal {
+      from { opacity: 0; transform: translateY(24px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .cat-card { animation: cardReveal 0.5s ease both; }
+    .cat-card:nth-child(1) { animation-delay: 0.04s; }
+    .cat-card:nth-child(2) { animation-delay: 0.10s; }
+    .cat-card:nth-child(3) { animation-delay: 0.16s; }
+    .cat-card:nth-child(4) { animation-delay: 0.22s; }
+    .cat-card:nth-child(5) { animation-delay: 0.28s; }
+    .cat-card:nth-child(6) { animation-delay: 0.34s; }
+    .cat-card:nth-child(7) { animation-delay: 0.40s; }
+    .cat-card:nth-child(8) { animation-delay: 0.46s; }
+
+    /* bg color themes per category */
+    .bg-yellow  { background: linear-gradient(135deg, #fff8e0 0%, #ffecb3 100%); }
+    .bg-blue    { background: linear-gradient(135deg, #e3f2fd 0%, #b3d4fb 100%); }
+    .bg-green   { background: linear-gradient(135deg, #e8f5e9 0%, #b8e0bc 100%); }
+    .bg-purple  { background: linear-gradient(135deg, #f3e5f5 0%, #dbb8e6 100%); }
+    .bg-red     { background: linear-gradient(135deg, #fce4ec 0%, #f5b8c8 100%); }
+    .bg-teal    { background: linear-gradient(135deg, #e0f2f1 0%, #9edfda 100%); }
+    .bg-brown   { background: linear-gradient(135deg, #fbe9e7 0%, #f4c5b8 100%); }
+    .bg-stone   { background: linear-gradient(135deg, #efebe9 0%, #d5c8c3 100%); }
+
+    /* Animated tool wiggle on hover */
+    @keyframes toolWiggle {
+      0%,100% { transform: rotate(0deg); }
+      25%  { transform: rotate(-8deg); }
+      75%  { transform: rotate(8deg); }
+    }
+    .cat-card:hover .illu-tool { animation: toolWiggle 0.5s ease infinite; transform-origin: 60% 80%; }
+    @keyframes lightFlicker {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .cat-card:hover .illu-spark { animation: lightFlicker 0.4s ease infinite; }
+    @keyframes waterDrip {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(12px); opacity: 0; }
+    }
+    .cat-card:hover .illu-drop { animation: waterDrip 0.6s ease infinite; }
+    @keyframes brushStroke {
+      0%,100% { transform: translateX(0); }
+      50% { transform: translateX(6px); }
+    }
+    .cat-card:hover .illu-brush { animation: brushStroke 0.5s ease infinite; }
+    @keyframes flameBob {
+      0%,100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.15); transform-origin: bottom; }
+    }
+    .cat-card:hover .illu-flame { animation: flameBob 0.45s ease infinite; }
+
+    /* ── WORKER SECTION ── */
+    .worker-section {
+      background: rgba(255,255,255,0.85); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .worker-section h2 { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+
+    /* Upgraded worker card */
+    .worker-card {
+      background: #ffffff;
+      border: 1.5px solid #f0ede8;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(180,90,20,0.06);
+      transition: box-shadow 0.22s, border-color 0.22s, transform 0.18s;
+      overflow: hidden;
+    }
+    .worker-card:hover {
+      box-shadow: 0 8px 28px rgba(180,90,20,0.13);
+      border-color: rgba(255,122,0,0.3);
+      transform: translateY(-2px);
+    }
+    .wc-top {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 16px 18px 12px; position: relative;
+    }
+    .wc-photo-wrap {
+      flex-shrink: 0; width: 64px; height: 64px;
+      border-radius: 14px; overflow: hidden;
+      background: #f5f0eb; border: 2px solid #ffe0b2;
+    }
+    .wc-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .wc-photo-fallback {
+      width: 100%; height: 100%; display: flex; align-items: center;
+      justify-content: center; font-size: 28px;
+      background: linear-gradient(135deg, #fff3e6 0%, #ffe0b2 100%);
+    }
+    .wc-info { flex: 1; min-width: 0; }
+    .wc-name-row { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+    .wc-name { font-size: 16px; font-weight: 800; color: #1a1a1a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wc-verified-icon { width: 17px; height: 17px; flex-shrink: 0; }
+    .wc-category { font-size: 12.5px; font-weight: 600; color: var(--orange); display: block; margin-bottom: 5px; }
+    .wc-location { display: flex; align-items: flex-start; gap: 5px; font-size: 12px; color: #555; line-height: 1.4; margin-bottom: 7px; }
+    .wc-location svg { margin-top: 1px; flex-shrink: 0; }
+    .wc-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .wc-exp { font-size: 11.5px; font-weight: 700; color: #444; }
+    .wc-lang-wrap { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .wc-lang-tag { background: #f5f0eb; color: #6d4c41; font-size: 10.5px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+    .wc-avail-badge {
+      position: absolute; top: 14px; right: 14px;
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; white-space: nowrap;
+    }
+    .wc-avail-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .wc-bottom {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 18px 12px; background: #faf8f5;
+      border-top: 1px solid #f0ede8; gap: 10px;
+    }
+    .wc-phone-wrap { display: flex; align-items: center; gap: 8px; }
+    .wc-phone-number { font-size: 15px; font-weight: 800; color: #2d2d2d; letter-spacing: 0.5px; }
+    .wc-call-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--orange); color: white;
+      padding: 9px 20px; border-radius: 10px;
+      font-size: 13px; font-weight: 700; font-family: 'Poppins', sans-serif;
+      text-decoration: none; border: none; cursor: pointer;
+      transition: background 0.18s, transform 0.15s; white-space: nowrap;
+    }
+    .wc-call-btn:hover { background: var(--orange-hover); transform: scale(1.03); }
+    .wc-verified-strip {
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 6px 18px; background: #f0faf1;
+      font-size: 11px; font-weight: 700; color: #2e7d32;
+      border-top: 1px solid #e0f2e1;
+    }
+    .no-workers { color: #bbb; font-size: 13px; padding: 20px 0; text-align: center; }
+    /* availability popover option selected states */
+    .nn-pop-opt { font-family: inherit; transition: border-color 0.15s, background 0.15s; }
+    .nn-pop-opt:hover { border-color: #ff7a00 !important; background: #fff3e6 !important; }
+    .nn-sel-av { border-color: #2e7d32 !important; background: #e8f5e9 !important; color: #2e7d32 !important; }
+    .nn-sel-bu { border-color: #f57f17 !important; background: #fff8e1 !important; color: #e65100 !important; }
+    .nn-sel-em { border-color: #c62828 !important; background: #ffebee !important; color: #c62828 !important; }
+    .nn-sel-of { border-color: #757575 !important; background: #f5f5f5 !important; color: #616161 !important; }
+    .nn-avail-wrap { position: absolute; top: 10px; right: 14px; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 16px;
+      background: #e8e5e0;
+      font-size: 12px;
+      color: #888;
+      margin-top: auto;
+    }
+
+    /* ── AUTH MODAL ── */
+    .modal {
+      position: fixed; top:0; left:0; right:0; bottom:0;
+      background: rgba(0,0,0,0.5);
+      display: none; justify-content: center; align-items: center; z-index: 2000;
+    }
+    .modal-box {
+      background: rgba(255,255,255,0.90); padding: 28px; border-radius: 16px;
+      width: 360px; max-width: 95vw;
+      text-align: center; box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .auth-tabs { display:flex; gap:4px; background:#f5f2ee; border-radius:8px; padding:4px; margin-bottom:18px; }
+    .auth-tab { flex:1; padding:8px; border:none; border-radius:6px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; background:transparent; color:#888; transition:0.2s; }
+    .auth-tab.active { background:rgba(255,255,255,0.90); color:#ff7a00; box-shadow:0 2px 6px rgba(0,0,0,0.08); }
+    .auth-panel { display:none; }
+    .auth-panel.active { display:block; }
+    .auth-field { margin-bottom:12px; text-align:left; }
+    .auth-field label { display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#333; }
+    .auth-field input, .auth-field select { width:100%; box-sizing:border-box; padding:9px 12px; border-radius:8px; border:1.5px solid #ddd; font-size:13px; font-family:inherit; outline:none; transition:0.2s; }
+    .auth-field input:focus, .auth-field select:focus { border-color:#ff7a00; }
+    .auth-submit { width:100%; padding:11px; background:#ff7a00; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:700; font-family:inherit; cursor:pointer; margin-top:4px; transition:0.2s; }
+    .auth-submit:hover { background:#e06a00; }
+    .auth-submit:disabled { background:#ccc; cursor:not-allowed; }
+    .auth-msg { border-radius:8px; padding:9px 12px; font-size:12.5px; font-weight:600; margin-bottom:12px; display:none; }
+    .auth-msg.error   { background:#ffebee; color:#c62828; display:block; }
+    .auth-msg.success { background:#e8f5e9; color:#2e7d32; display:block; }
+
+    @media (max-width: 768px) {
+      .navbar { padding: 12px 16px; }
+      .search-top { flex-direction: column; align-items: stretch; }
+      .search-label { display: none; }
+      #searchBtn { width: 100%; justify-content: center; }
+      .main-container { margin: 16px auto; }
+    }
+
+    /* ── WORKER AVAILABILITY BANNER ── */
+    .worker-avail-banner {
+      display: none;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+      border-left: 4px solid var(--orange);
+      animation: slideIn 0.4s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes slideIn {
+      from { opacity:0; transform: translateY(-12px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+    .worker-avail-banner .banner-top {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .worker-avail-banner .banner-title {
+      font-size: 14px; font-weight: 700; color: var(--text);
+      display: flex; align-items: center; gap: 10px;
+    }
+    #bannerCurrentAvail {
+      font-size: 12px; font-weight: 700; padding: 4px 12px;
+      border-radius: 20px; transition: all 0.3s ease;
+    }
+    /* ── Big toggle switch area ── */
+    .avail-toggle-row {
+      display: flex; align-items: center; gap: 14px; margin-top: 14px; flex-wrap: wrap;
+    }
+    .avail-toggle-label { font-size: 12px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+    /* Large pill toggle */
+    .avail-toggle-track {
+      display: flex; background: #f0f0f0; border-radius: 40px; padding: 4px; gap: 4px;
+      box-shadow: inset 0 1px 4px rgba(0,0,0,0.12);
+    }
+    .avail-toggle-btn {
+      padding: 9px 20px; border-radius: 32px; border: none; cursor: pointer;
+      font-size: 12px; font-weight: 700; font-family: 'Poppins', sans-serif;
+      transition: all 0.25s cubic-bezier(.34,1.56,.64,1);
+      background: transparent; color: #999;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .avail-toggle-btn:hover { background: rgba(255,255,255,0.7); color: var(--text); }
+    .avail-toggle-btn.active-available {
+      background: #2e7d32; color: white;
+      box-shadow: 0 2px 10px rgba(46,125,50,0.35);
+      transform: scale(1.04);
+    }
+    .avail-toggle-btn.active-busy {
+      background: #f57f17; color: white;
+      box-shadow: 0 2px 10px rgba(245,127,23,0.35);
+      transform: scale(1.04);
+    }
+    .avail-toggle-btn.active-emergency {
+      background: #c62828; color: white;
+      box-shadow: 0 2px 10px rgba(198,40,40,0.35);
+      transform: scale(1.04);
+    }
+    .avail-toggle-btn.active-offline {
+      background: #616161; color: white;
+      box-shadow: 0 2px 10px rgba(97,97,97,0.35);
+      transform: scale(1.04);
+    }
+    /* Pulsing dot for Available */
+    .status-dot {
+      width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0;
+    }
+    .dot-available { background: #4caf50; box-shadow: 0 0 0 0 rgba(76,175,80,0.4); animation: pulseGreen 1.8s infinite; }
+    .dot-busy      { background: #ff9800; }
+    .dot-emergency { background: #f44336; }
+    .dot-offline   { background: #9e9e9e; }
+    @keyframes pulseGreen {
+      0%   { box-shadow: 0 0 0 0 rgba(76,175,80,0.5); }
+      70%  { box-shadow: 0 0 0 7px rgba(76,175,80,0); }
+      100% { box-shadow: 0 0 0 0 rgba(76,175,80,0); }
+    }
+    .banner-save-btn {
+      padding: 10px 22px; background: var(--orange); color: white;
+      border: none; border-radius: 24px; font-size: 12px; font-weight: 700;
+      cursor: pointer; font-family: 'Poppins', sans-serif; transition: 0.2s;
+      box-shadow: 0 2px 10px rgba(255,122,0,0.3);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .banner-save-btn:hover { background: var(--orange-hover); transform: translateY(-1px); }
+    .banner-save-btn:disabled { background:#ccc; cursor:not-allowed; box-shadow:none; transform:none; }
+    .banner-feedback { font-size: 12px; font-weight: 600; margin-top: 8px; display: none; padding: 6px 12px; border-radius: 8px; }
+    .banner-feedback.ok  { color: #2e7d32; background: #e8f5e9; display:block; }
+    .banner-feedback.err { color: #c62828; background: #ffebee; display:block; }
+    .banner-hint { font-size: 11px; color: var(--text-muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+  <a class="navbar-brand" href="index.html">
+    <div class="brand-icon">🏡</div>
+    <div class="brand-text">
+      <h2 id="navbarTitle">NeighborNet</h2>
+    </div>
+  </a>
+
+  <div class="navbar-right">
+    <select id="langSelect">
+      <option value="en">🌐 English</option>
+      <option value="hi">हिंदी</option>
+      <option value="te">తెలుగు</option>
+      <option value="ur">اردو</option>
+    </select>
+    <a href="tel:7386718314" class="admin-contact-btn" title="Contact Administrator">
+      📞 Admin
+    </a>
+    <div class="nav-auth" id="authButtons">
+      <button class="auth-btn btn-login"    onclick="openLoginModal('login')">Login</button>
+      <button class="auth-btn btn-register" onclick="openLoginModal('register')">Register</button>
+    </div>
+    <div class="nav-auth" id="userBar" style="display:none;">
+      <span id="userGreeting"></span>
+      <button class="auth-btn" id="myProfileBtn" onclick="window.location.href='worker_profile.html'"
+        style="display:none;background:#fff3e6;color:#ff7a00;border:1.5px solid #ff7a00;">👷 My Profile</button>
+      <button class="auth-btn btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main-container">
+
+  <!-- WORKER AVAILABILITY BANNER — visible only when worker is logged in -->
+  <div class="worker-avail-banner" id="workerAvailBanner">
+    <div class="banner-top">
+      <div class="banner-title">
+        👷 Your Availability Status
+        <span id="bannerCurrentAvail" style="background:#e8f5e9;color:#2e7d32;">
+          <span class="status-dot dot-available" id="bannerDot"></span> Available
+        </span>
+      </div>
+      <button class="banner-save-btn" id="bannerSaveBtn" onclick="saveBannerAvail()">
+        <span>💾</span> Save Status
+      </button>
+    </div>
+
+    <div class="avail-toggle-row">
+      <span class="avail-toggle-label">Set status:</span>
+      <div class="avail-toggle-track">
+        <button class="avail-toggle-btn active-available" id="pill_Available"
+          onclick="selectBannerAvail('Available')">
+          <span class="status-dot dot-available"></span> Available
+        </button>
+        <button class="avail-toggle-btn" id="pill_Busy"
+          onclick="selectBannerAvail('Busy')">
+          <span class="status-dot dot-busy"></span> Busy
+        </button>
+        <button class="avail-toggle-btn" id="pill_Emergency"
+          onclick="selectBannerAvail('Emergency Only')">
+          <span class="status-dot dot-emergency"></span> Emergency Only
+        </button>
+        <button class="avail-toggle-btn" id="pill_Offline"
+          onclick="selectBannerAvail('Offline')">
+          <span class="status-dot dot-offline"></span> Offline
+        </button>
+      </div>
+    </div>
+
+    <p class="banner-hint">💡 Customers can only see workers marked as <strong>Available</strong>. Update your status when you start or finish a job.</p>
+    <div class="banner-feedback" id="bannerFeedback"></div>
+  </div>
+
+
+  <!-- SEARCH CARD -->
+  <div class="search-card">
+    <div class="search-top">
+      <span class="search-label" id="searchHeading">Find Services</span>
+      <div class="search-select-wrap">
+        <select id="searchCategory">
+          <option value="">🔍 All Categories</option>
+          <option value="Electrician">⚡ Electrician</option>
+          <option value="Plumber">🚰 Plumber</option>
+          <option value="Sanitation Staff">🧹 Sanitation Staff</option>
+          <option value="Cook">🍳 Cook</option>
+          <option value="Painter">🎨 Painter</option>
+          <option value="Domestic Worker">🏠 Domestic Worker</option>
+          <option value="Carpenter">🪚 Carpenter</option>
+          <option value="Mason">🧱 Mason</option>
+        </select>
+      </div>
+      <button id="searchBtn">🔍 Search</button>
+    </div>
+    <p id="savedLocationInfo"></p>
+
+    <!-- Cook Preference filter — shown only when Cook is selected -->
+    <div id="cookPrefRow" style="display:none; margin-top:14px; padding-top:14px; border-top:1.5px solid #f0e8de;">
+      <div style="
+        background:#fff;
+        border:1.5px solid #e0e0e0;
+        border-radius:12px;
+        padding:14px 18px;
+        display:inline-block;
+      ">
+        <div style="font-size:11px; font-weight:700; color:#555; margin-bottom:10px; text-transform:uppercase; letter-spacing:0.5px;">
+          🍽️ Cooking Preference
+        </div>
+        <div style="display:flex; gap:24px; flex-wrap:wrap;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:500;">
+            <input type="radio" name="cookPref" value=""
+              style="accent-color:#ff7a00; width:16px; height:16px; cursor:pointer;" checked>
+            All
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:500;">
+            <input type="radio" name="cookPref" value="Veg"
+              style="accent-color:#ff7a00; width:16px; height:16px; cursor:pointer;">
+            🥦 Veg
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:500;">
+            <input type="radio" name="cookPref" value="Non-Veg"
+              style="accent-color:#ff7a00; width:16px; height:16px; cursor:pointer;">
+            🍖 Non-Veg
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:500;">
+            <input type="radio" name="cookPref" value="Both"
+              style="accent-color:#ff7a00; width:16px; height:16px; cursor:pointer;">
+            🍽️ Both
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB SWITCHER -->
+  <div class="tab-bar">
+    <button class="tab-pill active" id="tabCat" onclick="switchTab('categories')">📂 Categories</button>
+    <button class="tab-pill"        id="tabDir" onclick="switchTab('directory')">👥 Directory</button>
+  </div>
+
+  <!-- CATEGORIES TAB -->
+  <div class="tab-panel active" id="panelCategories">
+    <div class="cat-section-header">
+      <h2 id="categoryHeading">Browse by Category</h2>
+      <p id="categorySubtext">Find the right professional for your needs</p>
+    </div>
+    <div class="category-grid" id="categoryGrid">
+      <!-- Dynamically rendered by JS with live counts -->
+    </div>
+  </div>
+
+  <!-- DIRECTORY TAB -->
+  <div class="tab-panel" id="panelDirectory">
+    <div class="worker-section" id="workerSection">
+      <h2 id="workerHeading">Service Directory</h2>
+      <!-- workers rendered here -->
+    </div>
+  </div>
+
+</main>
+
+<footer id="footerText">© 2026 NeighborNet | Smart Local Service Platform</footer>
+
+<!-- AUTH MODAL -->
+<div id="loginModal" class="modal" style="display:none;">
+  <div class="modal-box">
+    <h3 style="color:#ff7a00;margin-bottom:14px;">NeighborNet</h3>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin"    onclick="switchAuthTab('login')">Login</button>
+      <button class="auth-tab"        id="tabRegister" onclick="switchAuthTab('register')">Register</button>
+    </div>
+    <div class="auth-panel active" id="panelLogin">
+      <div class="auth-msg" id="loginMsg"></div>
+      <div class="auth-field"><label>Email or Phone</label><input type="text" id="loginId" placeholder="you@example.com or 9876543210"></div>
+      <div class="auth-field"><label>Password</label><input type="password" id="loginPwd" placeholder="••••••••"></div>
+      <button class="auth-submit" id="loginBtn" onclick="doLogin()">Login</button>
+    </div>
+    <div class="auth-panel" id="panelRegister">
+      <div class="auth-msg" id="registerMsg"></div>
+      <div class="auth-field"><label>Full Name</label><input type="text" id="regName" placeholder="Ravi Kumar"></div>
+      <div class="auth-field"><label>Email <span style="font-weight:400;color:#999">(optional if phone given)</span></label><input type="email" id="regEmail" placeholder="you@example.com"></div>
+      <div class="auth-field"><label>Phone <span style="font-weight:400;color:#999">(optional if email given)</span></label><input type="tel" id="regPhone" placeholder="9876543210"></div>
+      <div class="auth-field"><label>Password</label><input type="password" id="regPwd" placeholder="Min. 6 characters"></div>
+      <div class="auth-field"><label>I am a…</label>
+        <select id="regRole">
+          <option value="customer">Customer — I need services</option>
+          <option value="worker">Worker — I provide services</option>
+        </select>
+      </div>
+      <button class="auth-submit" id="registerBtn" onclick="doRegister()">Create Account</button>
+    </div>
+    <button onclick="document.getElementById('loginModal').style.display='none'"
+      style="width:100%;margin-top:10px;padding:8px;background:#f0f0f0;border:none;border-radius:8px;cursor:pointer;font-size:13px;color:#555;">✖ Close</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+// ── OVERRIDE renderWorkerCard — upgraded card with photo, full phone, full address ──
+function renderWorkerCard(container, w, t) {
+  const cats    = t.categories || {};
+  const catData = cats[w.category] || {};
+  const catName = catData.name || w.category;
+  const catIcon = catData.icon || "👷";
+  const avKey   = w.availability || "Available";
+  const avText  = avKey === "Available" ? "Available" : avKey === "Busy" ? "Busy" : avKey === "Offline" ? "Offline" : "Emergency Only";
+  const avColor = avKey === "Available" ? "#2e7d32" : avKey === "Busy" ? "#f57f17" : avKey === "Offline" ? "#616161" : "#c62828";
+  const avBg    = avKey === "Available" ? "#e8f5e9" : avKey === "Busy" ? "#fff8e1" : avKey === "Offline" ? "#f5f5f5" : "#ffebee";
+  const avDot   = avKey === "Available" ? "#4caf50" : avKey === "Busy" ? "#ff9800" : avKey === "Offline" ? "#757575" : "#f44336";
+  const addrParts = [w.house, w.street, w.area].filter(Boolean);
+  const fullAddress = addrParts.join(", ");
+  const langTags = (w.languages || "").split(",").filter(Boolean)
+    .map(l => `<span class="wc-lang-tag">${escHtml(l.trim())}</span>`).join("");
+  const photoHtml = w.photo
+    ? `<img src="${escHtml(w.photo)}" alt="${escHtml(w.name)}" class="wc-photo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="wc-photo-fallback" style="display:none;">${catIcon}</div>`
+    : `<div class="wc-photo-fallback">${catIcon}</div>`;
+  const card = document.createElement('div');
+  card.className = 'worker-card';
+  card.innerHTML = `
+    <div class="wc-top">
+      <div class="wc-photo-wrap">${photoHtml}</div>
+      <div class="wc-info">
+        <div class="wc-name-row">
+          <span class="wc-name">${escHtml(w.name)}</span>
+          <svg class="wc-verified-icon" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="#1565c0"/><path d="M5.5 10.5l3 3 6-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <span class="wc-category">${catIcon} ${catName}${w.cookType ? ' · ' + escHtml(w.cookType) : ''}</span>
+        <div class="wc-location">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ff7a00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>${escHtml(fullAddress || w.area)}</span>
+        </div>
+        <div class="wc-meta-row">
+          <span class="wc-exp">⭐ ${escHtml(String(w.experience))} ${t.years || "yrs"} exp.</span>
+          ${langTags ? `<span class="wc-lang-wrap">${langTags}</span>` : ''}
+        </div>
+      </div>
+      <span class="wc-avail-badge" style="background:${avBg};color:${avColor};">
+        <span class="wc-avail-dot" style="background:${avDot};"></span>${avText}
+      </span>
+    </div>
+    <div class="wc-bottom">
+      <div class="wc-phone-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff7a00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.25h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.18 6.18l1.22-.96a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span class="wc-phone-number">${escHtml(w.phone)}</span>
+      </div>
+      <a href="tel:${escHtml(w.phone)}" class="wc-call-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.25h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.18 6.18l1.22-.96a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        ${t.callNow || "Call Now"}
+      </a>
+    </div>
+    <div class="wc-verified-strip">
+      <svg width="13" height="13" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="10" fill="#e8f5e9"/><path d="M5.5 10.5l3 3 6-6" stroke="#2e7d32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Aadhaar Verified
+    </div>`;
+  container.appendChild(card);
+}
+</script>
+<script>
+// ── CATEGORY CONFIG ────────────────────────────────────────────
+const CATEGORIES = [
+  { key: 'Electrician',     icon: '⚡', bg: 'bg-yellow', hindi: 'इलेक्ट्रीशियन', desc: 'Wiring, repairs, installations' },
+  { key: 'Plumber',         icon: '🔧', bg: 'bg-blue',   hindi: 'प्लंबर',         desc: 'Pipes, taps, water systems' },
+  { key: 'Sanitation Staff',icon: '🧹', bg: 'bg-green',  hindi: 'सफाई कर्मी',    desc: 'Cleaning, waste management' },
+  { key: 'Cook',            icon: '🍳', bg: 'bg-purple', hindi: 'रसोइया',          desc: 'Home cooking, meal preparation' },
+  { key: 'Domestic Worker', icon: '🏠', bg: 'bg-red',    hindi: 'घरेलू कर्मचारी', desc: 'Household help & chores' },
+  { key: 'Painter',         icon: '🎨', bg: 'bg-teal',   hindi: 'पेंटर',           desc: 'Interior & exterior painting' },
+  { key: 'Carpenter',       icon: '🪚', bg: 'bg-brown',  hindi: 'बढ़ई',             desc: 'Furniture, woodwork, repairs' },
+  { key: 'Mason',           icon: '🧱', bg: 'bg-stone',  hindi: 'राजमिस्त्री',    desc: 'Brickwork, plastering, tiling' }
+];
+
+// ── TAB SWITCHING ──────────────────────────────────────────────
+function switchTab(tab) {
+  document.getElementById('panelCategories').classList.toggle('active', tab === 'categories');
+  document.getElementById('panelDirectory').classList.toggle('active', tab === 'directory');
+  document.getElementById('tabCat').classList.toggle('active', tab === 'categories');
+  document.getElementById('tabDir').classList.toggle('active', tab === 'directory');
+  if (tab === 'directory') {
+    const locality  = sessionStorage.getItem('locality') || '';
+    const category  = document.getElementById('searchCategory').value || '';
+    const cookPref  = (category === 'Cook')
+      ? (document.querySelector('input[name="cookPref"]:checked')?.value || '')
+      : '';
+    loadWorkers(category, locality, cookPref);
+  }
+}
+
+// ── SVG ILLUSTRATIONS PER CATEGORY ───────────────────────────
+const CAT_SVG = {
+  'Electrician': `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="eSkin" cx="50%" cy="35%"><stop offset="0%" stop-color="#fcd5a0"/><stop offset="100%" stop-color="#e8a96a"/></radialGradient>
+    <linearGradient id="ePanel" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#b0bec5"/><stop offset="100%" stop-color="#78909c"/></linearGradient>
+  </defs>
+  <!-- Ground shadow -->
+  <ellipse cx="90" cy="192" rx="55" ry="7" fill="#0001" opacity="0.4"/>
+  <!-- ELECTRICAL PANEL (background prop) -->
+  <rect x="118" y="40" width="46" height="70" rx="4" fill="url(#ePanel)"/>
+  <rect x="122" y="44" width="38" height="28" rx="2" fill="#455a64"/>
+  <rect x="125" y="47" width="12" height="4" rx="1" fill="#80cbc4"/><rect x="140" y="47" width="12" height="4" rx="1" fill="#80cbc4"/>
+  <rect x="125" y="54" width="12" height="4" rx="1" fill="#ef5350"/><rect x="140" y="54" width="12" height="4" rx="1" fill="#ef5350"/>
+  <rect x="125" y="61" width="12" height="4" rx="1" fill="#ffee58"/><rect x="140" y="61" width="12" height="4" rx="1" fill="#ffee58"/>
+  <rect x="122" y="76" width="38" height="2" rx="1" fill="#546e7a"/>
+  <rect x="122" y="82" width="38" height="2" rx="1" fill="#546e7a"/>
+  <rect x="122" y="88" width="38" height="2" rx="1" fill="#546e7a"/>
+  <rect x="122" y="94" width="38" height="2" rx="1" fill="#546e7a"/>
+  <!-- TOOLBOX -->
+  <rect x="8" y="148" width="40" height="26" rx="4" fill="#e53935"/>
+  <rect x="8" y="148" width="40" height="10" rx="4" fill="#ef5350"/>
+  <rect x="22" y="144" width="12" height="8" rx="3" fill="#bdbdbd"/>
+  <rect x="8" y="157" width="40" height="1.5" fill="#c62828"/>
+  <!-- Tools sticking out of box -->
+  <rect x="14" y="136" width="5" height="16" rx="2.5" fill="#ffb300" transform="rotate(-10,16,144)"/>
+  <rect x="22" y="133" width="5" height="18" rx="2.5" fill="#78909c" transform="rotate(5,24,142)"/>
+  <rect x="30" y="135" width="4" height="16" rx="2" fill="#1565c0" transform="rotate(-5,32,143)"/>
+  <!-- WIRES hanging from panel -->
+  <path d="M132 110 Q128 130 122 145 Q118 155 112 158" fill="none" stroke="#ef5350" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M136 110 Q135 132 130 148 Q126 158 120 162" fill="none" stroke="#ffee58" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M140 110 Q142 134 138 150 Q135 160 128 164" fill="none" stroke="#42a5f5" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- LEGS - blue overalls -->
+  <path d="M68 130 Q66 155 62 175 Q67 177 74 177 Q76 155 78 132Z" fill="#1565c0"/>
+  <path d="M94 130 Q96 155 100 175 Q95 177 88 177 Q86 155 84 132Z" fill="#1565c0"/>
+  <!-- Boot -->
+  <path d="M58 173 Q55 182 70 183 Q77 183 76 176Z" fill="#2d2d2d"/>
+  <path d="M103 173 Q106 182 91 183 Q84 183 85 176Z" fill="#2d2d2d"/>
+  <!-- TORSO - white tshirt + orange/yellow vest -->
+  <path d="M60 88 Q58 108 56 132 L106 132 Q104 108 102 88 Q92 78 81 76 Q70 78 60 88Z" fill="white"/>
+  <!-- Vest -->
+  <path d="M60 88 Q58 100 57 118 L74 118 L74 78 Q70 78 60 88Z" fill="#ff8f00"/>
+  <path d="M102 88 Q104 100 105 118 L88 118 L88 78 Q92 78 102 88Z" fill="#ff8f00"/>
+  <!-- Vest reflective stripe -->
+  <path d="M57 112 L74 112 L74 116 L57 116Z" fill="#fff176" opacity="0.9"/>
+  <path d="M88 112 L105 112 L105 116 L88 116Z" fill="#fff176" opacity="0.9"/>
+  <!-- Overalls bib -->
+  <rect x="68" y="76" width="26" height="34" rx="4" fill="#1565c0"/>
+  <rect x="72" y="80" width="18" height="14" rx="2" fill="#1976d2"/>
+  <!-- Overalls straps -->
+  <path d="M68 76 L62 62 L68 60 L72 76Z" fill="#1565c0"/>
+  <path d="M94 76 L100 62 L94 60 L90 76Z" fill="#1565c0"/>
+  <!-- Belt -->
+  <rect x="57" y="118" width="48" height="9" rx="4" fill="#4e342e"/>
+  <rect x="76" y="116" width="10" height="13" rx="2" fill="#8d6e63"/>
+  <!-- RIGHT ARM - holding wire/pliers toward panel -->
+  <path d="M100 92 Q115 84 126 78 Q132 74 130 68 Q128 62 120 66 Q110 72 100 80Z" fill="url(#eSkin)"/>
+  <!-- Glove right -->
+  <path d="M120 64 Q130 58 134 64 Q132 72 124 74Z" fill="#e53935"/>
+  <path d="M124 60 Q132 54 136 60 Q134 66 128 66Z" fill="#e53935"/>
+  <path d="M126 58 Q134 52 137 58 Q136 64 130 64Z" fill="#e53935"/>
+  <!-- LEFT ARM - raised, holding screwdriver -->
+  <path d="M62 90 Q48 78 38 66 Q34 58 40 54 Q46 52 50 60 Q58 72 64 84Z" fill="url(#eSkin)"/>
+  <!-- Screwdriver in left hand -->
+  <rect x="22" y="36" width="8" height="26" rx="4" fill="#ff8f00" transform="rotate(15,26,49)"/>
+  <rect x="24" y="30" width="4" height="10" rx="2" fill="#bdbdbd" transform="rotate(15,26,35)"/>
+  <rect x="26.5" y="28" width="1.5" height="6" rx="0.75" fill="#78909c" transform="rotate(15,27,31)"/>
+  <!-- NECK -->
+  <rect x="75" y="68" width="12" height="12" rx="5" fill="url(#eSkin)"/>
+  <!-- HEAD -->
+  <ellipse cx="81" cy="52" rx="22" ry="23" fill="url(#eSkin)"/>
+  <ellipse cx="59" cy="52" rx="5" ry="6" fill="#e8a96a"/>
+  <ellipse cx="103" cy="52" rx="5" ry="6" fill="#e8a96a"/>
+  <!-- HARD HAT -->
+  <ellipse cx="81" cy="32" rx="26" ry="8" fill="#f9a825"/>
+  <path d="M57 32 Q57 10 81 8 Q105 10 105 32Z" fill="#fbc02d"/>
+  <path d="M64 18 Q79 12 96 16" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round"/>
+  <!-- Eyes -->
+  <ellipse cx="73" cy="54" rx="6" ry="6.5" fill="white"/>
+  <ellipse cx="89" cy="54" rx="6" ry="6.5" fill="white"/>
+  <circle cx="74" cy="55" r="4" fill="#5d4037"/><circle cx="74" cy="55" r="2.2" fill="#1a1a1a"/>
+  <circle cx="90" cy="55" r="4" fill="#5d4037"/><circle cx="90" cy="55" r="2.2" fill="#1a1a1a"/>
+  <circle cx="75" cy="53" r="1.3" fill="white"/><circle cx="91" cy="53" r="1.3" fill="white"/>
+  <!-- Brows -->
+  <path d="M68 47 Q73 44 78 47" fill="none" stroke="#5d4037" stroke-width="2" stroke-linecap="round"/>
+  <path d="M84 47 Q89 44 94 47" fill="none" stroke="#5d4037" stroke-width="2" stroke-linecap="round"/>
+  <!-- Smile -->
+  <path d="M73 62 Q81 69 89 62" fill="none" stroke="#c77b2e" stroke-width="2" stroke-linecap="round"/>
+  <path d="M74 62 Q81 68 88 62 Q81 66 74 62Z" fill="white" opacity="0.85"/>
+</svg>`,
+  'Plumber': `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="pSkin" cx="50%" cy="35%"><stop offset="0%" stop-color="#fcd5a0"/><stop offset="100%" stop-color="#e8a96a"/></radialGradient>
+  </defs>
+  <ellipse cx="90" cy="192" rx="55" ry="7" fill="#0001" opacity="0.4"/>
+  <!-- SINK PROP -->
+  <rect x="110" y="100" width="56" height="38" rx="4" fill="#eceff1"/>
+  <rect x="113" y="103" width="50" height="30" rx="3" fill="#cfd8dc"/>
+  <rect x="134" y="90" width="8" height="16" rx="3" fill="#bdbdbd"/>
+  <rect x="130" y="86" width="16" height="6" rx="3" fill="#90a4ae"/>
+  <circle cx="138" cy="89" r="3" fill="#78909c"/>
+  <!-- Pipes under sink -->
+  <rect x="130" y="136" width="6" height="30" rx="3" fill="#b0bec5"/>
+  <path d="M136 148 Q148 148 148 160 L148 166" fill="none" stroke="#b0bec5" stroke-width="6" stroke-linecap="round"/>
+  <!-- TOOLBOX -->
+  <rect x="4" y="148" width="44" height="28" rx="4" fill="#f9a825"/>
+  <rect x="4" y="148" width="44" height="11" rx="4" fill="#fbc02d"/>
+  <rect x="20" y="143" width="12" height="9" rx="3" fill="#bdbdbd"/>
+  <rect x="4" y="158" width="44" height="1.5" fill="#e65100"/>
+  <rect x="10" y="136" width="5" height="16" rx="2" fill="#78909c" transform="rotate(-8,12,144)"/>
+  <rect x="20" y="134" width="5" height="18" rx="2" fill="#e53935" transform="rotate(4,22,143)"/>
+  <rect x="30" y="136" width="5" height="15" rx="2" fill="#42a5f5" transform="rotate(-5,32,143)"/>
+  <!-- LEGS - blue overalls -->
+  <path d="M68 128 Q66 153 62 173 Q67 175 74 175 Q76 153 78 130Z" fill="#1565c0"/>
+  <path d="M94 128 Q96 153 100 173 Q95 175 88 175 Q86 153 84 130Z" fill="#1565c0"/>
+  <path d="M58 171 Q55 180 70 181 Q77 181 76 174Z" fill="#2d2d2d"/>
+  <path d="M103 171 Q106 180 91 181 Q84 181 85 174Z" fill="#2d2d2d"/>
+  <!-- TORSO -->
+  <path d="M60 86 Q58 106 56 130 L106 130 Q104 106 102 86 Q92 76 81 74 Q70 76 60 86Z" fill="white"/>
+  <!-- Vest panels -->
+  <path d="M60 86 Q58 98 57 116 L74 116 L74 76 Q70 76 60 86Z" fill="#1565c0"/>
+  <path d="M102 86 Q104 98 105 116 L88 116 L88 76 Q92 76 102 86Z" fill="#1565c0"/>
+  <!-- Bib overalls -->
+  <rect x="68" y="74" width="26" height="34" rx="4" fill="#1565c0"/>
+  <rect x="72" y="78" width="18" height="14" rx="2" fill="#1976d2"/>
+  <path d="M68 74 L62 60 L68 58 L72 74Z" fill="#1565c0"/>
+  <path d="M94 74 L100 60 L94 58 L90 74Z" fill="#1565c0"/>
+  <!-- Belt -->
+  <rect x="57" y="116" width="48" height="9" rx="4" fill="#3e2723"/>
+  <rect x="76" y="114" width="10" height="13" rx="2" fill="#6d4c41"/>
+  <!-- RIGHT ARM - holding large wrench upward, thumb up -->
+  <path d="M100 90 Q116 80 126 70 Q132 64 128 58 Q124 54 118 60 Q108 70 100 82Z" fill="url(#pSkin)"/>
+  <!-- Glove -->
+  <path d="M118 56 Q128 50 132 56 Q130 64 122 66Z" fill="#e53935"/>
+  <path d="M122 52 Q130 46 134 52 Q132 58 126 58Z" fill="#e53935"/>
+  <path d="M124 50 Q132 44 135 50 Q134 56 128 56Z" fill="#e53935"/>
+  <!-- Pipe wrench in hand -->
+  <rect x="102" y="30" width="10" height="42" rx="5" fill="#78909c" transform="rotate(15,107,51)"/>
+  <path d="M98 28 Q98 20 108 18 Q118 20 118 28 L114 36 L102 36Z" fill="#90a4ae" transform="rotate(15,107,32)"/>
+  <path d="M100 22 Q108 18 116 22" fill="none" stroke="#607d8b" stroke-width="2" transform="rotate(15,108,25)"/>
+  <!-- LEFT ARM -->
+  <path d="M62 88 Q48 76 38 64 Q34 56 40 52 Q46 50 50 58 Q58 70 64 82Z" fill="url(#pSkin)"/>
+  <!-- Glove left -->
+  <path d="M38 50 Q28 44 30 38 Q34 34 38 40Z" fill="#e53935"/>
+  <path d="M40 48 Q30 42 32 36 Q36 32 40 38Z" fill="#e53935"/>
+  <path d="M43 47 Q34 41 37 35 Q41 32 44 38Z" fill="#e53935"/>
+  <path d="M46 48 Q40 44 42 39 Q46 37 48 43Z" fill="#e53935"/>
+  <!-- NECK + HEAD -->
+  <rect x="75" y="66" width="12" height="12" rx="5" fill="url(#pSkin)"/>
+  <ellipse cx="81" cy="50" rx="22" ry="23" fill="url(#pSkin)"/>
+  <ellipse cx="59" cy="50" rx="5" ry="6" fill="#e8a96a"/>
+  <ellipse cx="103" cy="50" rx="5" ry="6" fill="#e8a96a"/>
+  <!-- Blue cap -->
+  <path d="M59 40 Q59 36 81 35 Q103 36 103 40 L105 44 Q81 42 57 44Z" fill="#1565c0"/>
+  <path d="M61 42 Q61 22 81 20 Q101 22 101 42Z" fill="#1976d2"/>
+  <ellipse cx="66" cy="42" rx="10" ry="4" fill="#0d47a1"/>
+  <!-- Eyes -->
+  <ellipse cx="73" cy="52" rx="6" ry="6.5" fill="white"/>
+  <ellipse cx="89" cy="52" rx="6" ry="6.5" fill="white"/>
+  <circle cx="74" cy="53" r="4" fill="#1a6b3c"/><circle cx="74" cy="53" r="2.2" fill="#0a2e19"/>
+  <circle cx="90" cy="53" r="4" fill="#1a6b3c"/><circle cx="90" cy="53" r="2.2" fill="#0a2e19"/>
+  <circle cx="75" cy="51" r="1.3" fill="white"/><circle cx="91" cy="51" r="1.3" fill="white"/>
+  <path d="M68 45 Q73 42 78 45" fill="none" stroke="#4e342e" stroke-width="2" stroke-linecap="round"/>
+  <path d="M84 45 Q89 42 94 45" fill="none" stroke="#4e342e" stroke-width="2" stroke-linecap="round"/>
+  <path d="M73 60 Q81 67 89 60" fill="none" stroke="#c77b2e" stroke-width="2" stroke-linecap="round"/>
+  <path d="M74 60 Q81 66 88 60 Q81 64 74 60Z" fill="white" opacity="0.85"/>
+</svg>`,
+  'Sanitation Staff': `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="sSkin" cx="50%" cy="35%"><stop offset="0%" stop-color="#c8813a"/><stop offset="100%" stop-color="#a0522d"/></radialGradient>
+  </defs>
+  <ellipse cx="90" cy="192" rx="55" ry="7" fill="#0001" opacity="0.4"/>
+  <!-- TRASH BIN PROP -->
+  <path d="M118 110 L122 168 L158 168 L162 110Z" fill="#424242"/>
+  <rect x="116" y="104" width="48" height="10" rx="4" fill="#616161"/>
+  <path d="M118 120 L158 120" stroke="#333" stroke-width="1.5"/>
+  <path d="M119 132 L157 132" stroke="#333" stroke-width="1.5"/>
+  <path d="M120 144 L156 144" stroke="#333" stroke-width="1.5"/>
+  <path d="M121 156 L155 156" stroke="#333" stroke-width="1.5"/>
+  <!-- Trash sticking out -->
+  <path d="M126 104 Q128 94 132 96 Q128 100 130 104Z" fill="#81c784"/>
+  <path d="M134 104 Q136 90 140 92 Q137 98 139 104Z" fill="#ffeb3b"/>
+  <path d="M142 104 Q144 94 147 96 Q144 100 146 104Z" fill="#ef9a9a"/>
+  <!-- WET FLOOR SIGN -->
+  <path d="M10 154 L18 130 L22 130 L14 154Z" fill="#f9a825"/>
+  <path d="M28 154 L20 130 L24 130 L32 154Z" fill="#f9a825"/>
+  <rect x="10" y="148" width="22" height="4" rx="1" fill="#f9a825"/>
+  <rect x="13" y="130" width="12" height="20" rx="1" fill="#fff9c4" opacity="0.8"/>
+  <!-- DUSTPAN -->
+  <path d="M10 120 Q8 136 12 140 L44 140 L44 130 L10 120Z" fill="#90a4ae"/>
+  <rect x="8" y="138" width="38" height="5" rx="2" fill="#78909c"/>
+  <rect x="24" y="104" width="5" height="22" rx="2.5" fill="#a1887f"/>
+  <!-- LEGS - green overalls -->
+  <path d="M68 130 Q66 153 62 173 Q67 175 74 175 Q76 153 78 132Z" fill="#2e7d32"/>
+  <path d="M94 130 Q96 153 100 173 Q95 175 88 175 Q86 153 84 132Z" fill="#2e7d32"/>
+  <path d="M58 171 Q55 180 70 181 Q77 181 76 174Z" fill="#2d2d2d"/>
+  <path d="M103 171 Q106 180 91 181 Q84 181 85 174Z" fill="#2d2d2d"/>
+  <!-- TORSO green uniform -->
+  <path d="M60 88 Q58 108 56 132 L106 132 Q104 108 102 88 Q92 78 81 76 Q70 78 60 88Z" fill="#388e3c"/>
+  <!-- Yellow vest over green -->
+  <path d="M61 88 Q59 100 58 116 L73 116 L73 78 Q70 78 61 88Z" fill="#f9a825"/>
+  <path d="M101 88 Q103 100 104 116 L89 116 L89 78 Q92 78 101 88Z" fill="#f9a825"/>
+  <!-- Reflective stripes -->
+  <path d="M58 108 L73 108 L73 112 L58 112Z" fill="#fff176"/>
+  <path d="M89 108 L104 108 L104 112 L89 112Z" fill="#fff176"/>
+  <path d="M58 118 L106 118 L106 122 L58 122Z" fill="#fff176" opacity="0.7"/>
+  <!-- Belt -->
+  <rect x="57" y="120" width="48" height="8" rx="4" fill="#3e2723"/>
+  <!-- Gloves -->
+  <!-- RIGHT ARM holding broom -->
+  <path d="M100 92 Q116 82 126 72 Q132 66 128 60 Q124 56 118 62 Q108 72 100 84Z" fill="url(#sSkin)"/>
+  <!-- Glove right -->
+  <g fill="#f9c74f">
+    <path d="M118 58 Q128 52 132 58 Q130 66 122 68Z"/>
+    <path d="M122 54 Q130 48 134 54 Q132 60 126 60Z"/>
+    <path d="M124 52 Q132 46 135 52 Q134 58 128 58Z"/>
+  </g>
+  <!-- LEFT ARM holding broom handle -->
+  <path d="M62 90 Q48 80 38 68 Q34 60 40 56 Q46 54 50 62 Q58 74 64 86Z" fill="url(#sSkin)"/>
+  <g fill="#f9c74f" transform="translate(-4,-2)">
+    <path d="M38 54 Q28 48 30 42 Q34 38 38 44Z"/>
+    <path d="M40 52 Q30 46 32 40 Q36 36 40 42Z"/>
+    <path d="M43 51 Q34 45 37 39 Q41 36 44 42Z"/>
+    <path d="M46 52 Q40 48 42 43 Q46 41 48 47Z"/>
+  </g>
+  <!-- BROOM -->
+  <rect x="20" y="26" width="7" height="70" rx="3.5" fill="#a1887f"/>
+  <path d="M14 92 Q20 86 26 90 Q32 86 38 92 Q38 104 26 108 Q14 104 14 92Z" fill="#ffd54f"/>
+  <line x1="16" y1="92" x2="13" y2="108" stroke="#ff8f00" stroke-width="2"/>
+  <line x1="20" y1="90" x2="19" y2="108" stroke="#ff8f00" stroke-width="2"/>
+  <line x1="24" y1="89" x2="24" y2="108" stroke="#ff8f00" stroke-width="2"/>
+  <line x1="28" y1="89" x2="29" y2="108" stroke="#ff8f00" stroke-width="2"/>
+  <line x1="32" y1="90" x2="33" y2="108" stroke="#ff8f00" stroke-width="2"/>
+  <line x1="36" y1="92" x2="39" y2="107" stroke="#ff8f00" stroke-width="2"/>
+  <!-- NECK + HEAD -->
+  <rect x="75" y="68" width="12" height="12" rx="5" fill="url(#sSkin)"/>
+  <ellipse cx="81" cy="52" rx="22" ry="23" fill="url(#sSkin)"/>
+  <ellipse cx="59" cy="52" rx="5" ry="6" fill="#a0522d"/>
+  <ellipse cx="103" cy="52" rx="5" ry="6" fill="#a0522d"/>
+  <!-- Green cap -->
+  <path d="M59 42 Q59 38 81 37 Q103 38 103 42 L105 46 Q81 44 57 46Z" fill="#1b5e20"/>
+  <path d="M61 44 Q61 24 81 22 Q101 24 101 44Z" fill="#2e7d32"/>
+  <ellipse cx="66" cy="44" rx="10" ry="4" fill="#1b5e20"/>
+  <!-- Eyes -->
+  <ellipse cx="73" cy="54" rx="6" ry="6.5" fill="white"/>
+  <ellipse cx="89" cy="54" rx="6" ry="6.5" fill="white"/>
+  <circle cx="74" cy="55" r="4" fill="#4e342e"/><circle cx="74" cy="55" r="2.2" fill="#1a1a1a"/>
+  <circle cx="90" cy="55" r="4" fill="#4e342e"/><circle cx="90" cy="55" r="2.2" fill="#1a1a1a"/>
+  <circle cx="75" cy="53" r="1.3" fill="white"/><circle cx="91" cy="53" r="1.3" fill="white"/>
+  <path d="M68 47 Q73 44 78 47" fill="none" stroke="#3e2723" stroke-width="2" stroke-linecap="round"/>
+  <path d="M84 47 Q89 44 94 47" fill="none" stroke="#3e2723" stroke-width="2" stroke-linecap="round"/>
+  <path d="M73 62 Q81 69 89 62" fill="none" stroke="#7b4e1e" stroke-width="2" stroke-linecap="round"/>
+  <path d="M74 62 Q81 68 88 62 Q81 66 74 62Z" fill="white" opacity="0.85"/>
+</svg>`,
+  'Cook': `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="ckSkin" cx="50%" cy="35%"><stop offset="0%" stop-color="#fcd5a0"/><stop offset="100%" stop-color="#e8a96a"/></radialGradient>
+  </defs>
+  <ellipse cx="90" cy="192" rx="55" ry="7" fill="#0001" opacity="0.4"/>
+  <!-- LEGS - dark trousers -->
+  <path d="M68 130 Q66 154 62 174 Q67 176 74 176 Q76 154 78 132Z" fill="#212121"/>
+  <path d="M94 130 Q96 154 100 174 Q95 176 88 176 Q86 154 84 132Z" fill="#212121"/>
+  <path d="M58 172 Q55 181 70 182 Q77 182 76 175Z" fill="#1a1a1a"/>
+  <path d="M103 172 Q106 181 91 182 Q84 182 85 175Z" fill="#1a1a1a"/>
+  <!-- CHEF COAT - white double-breasted -->
+  <path d="M58 86 Q56 108 54 132 L108 132 Q106 108 104 86 Q94 76 81 74 Q68 76 58 86Z" fill="white"/>
+  <!-- Coat lapels -->
+  <path d="M72 74 L66 86 L76 90 L80 74Z" fill="#f5f5f5"/>
+  <path d="M90 74 L96 86 L86 90 L82 74Z" fill="#f5f5f5"/>
+  <!-- Coat buttons -->
+  <circle cx="81" cy="94" r="3" fill="#bdbdbd"/><circle cx="81" cy="94" r="1.5" fill="#9e9e9e"/>
+  <circle cx="81" cy="106" r="3" fill="#bdbdbd"/><circle cx="81" cy="106" r="1.5" fill="#9e9e9e"/>
+  <circle cx="81" cy="118" r="3" fill="#bdbdbd"/><circle cx="81" cy="118" r="1.5" fill="#9e9e9e"/>
+  <!-- Second button row -->
+  <circle cx="88" cy="94" r="3" fill="#bdbdbd"/><circle cx="88" cy="94" r="1.5" fill="#9e9e9e"/>
+  <circle cx="88" cy="106" r="3" fill="#bdbdbd"/><circle cx="88" cy="106" r="1.5" fill="#9e9e9e"/>
+  <!-- Neck cloth -->
+  <path d="M74 74 Q81 80 88 74" fill="none" stroke="#e0e0e0" stroke-width="3"/>
+  <!-- RIGHT ARM holding frying pan -->
+  <path d="M100 90 Q116 82 126 74 Q132 70 130 64 Q126 58 120 64 Q110 72 100 82Z" fill="url(#ckSkin)"/>
+  <!-- Pan -->
+  <circle cx="130" cy="56" r="20" fill="#424242"/>
+  <circle cx="130" cy="56" r="16" fill="#212121"/>
+  <!-- Pan handle -->
+  <rect x="112" y="64" width="22" height="8" rx="4" fill="#6d4c41"/>
+  <!-- Food in pan - soup/stew -->
+  <circle cx="130" cy="54" r="11" fill="#8d6e63"/>
+  <circle cx="124" cy="52" r="3" fill="#ef5350" opacity="0.8"/>
+  <circle cx="132" cy="50" r="2.5" fill="#ff8f00" opacity="0.9"/>
+  <circle cx="136" cy="56" r="2" fill="#66bb6a" opacity="0.9"/>
+  <!-- Steam -->
+  <path d="M122 42 Q119 36 122 30 Q125 24 122 18" fill="none" stroke="#bdbdbd" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  <path d="M130 40 Q127 34 130 28 Q133 22 130 16" fill="none" stroke="#bdbdbd" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+  <path d="M138 42 Q135 36 138 30 Q141 24 138 18" fill="none" stroke="#bdbdbd" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+  <!-- LEFT ARM holding ladle -->
+  <path d="M62 90 Q46 82 36 72 Q30 66 36 60 Q42 56 48 64 Q56 76 62 86Z" fill="url(#ckSkin)"/>
+  <!-- Ladle -->
+  <rect x="12" y="42" width="6" height="32" rx="3" fill="#78909c" transform="rotate(20,15,58)"/>
+  <circle cx="8" cy="38" r="10" fill="#90a4ae"/>
+  <circle cx="8" cy="38" r="7" fill="#78909c"/>
+  <!-- NECK + HEAD -->
+  <rect x="75" y="66" width="12" height="12" rx="5" fill="url(#ckSkin)"/>
+  <ellipse cx="81" cy="50" rx="22" ry="23" fill="url(#ckSkin)"/>
+  <ellipse cx="59" cy="50" rx="5" ry="6" fill="#e8a96a"/>
+  <ellipse cx="103" cy="50" rx="5" ry="6" fill="#e8a96a"/>
+  <!-- CHEF HAT -->
+  <rect x="59" y="28" width="44" height="14" rx="5" fill="white"/>
+  <path d="M63 28 Q63 6 81 4 Q99 6 99 28Z" fill="white"/>
+  <ellipse cx="81" cy="6" rx="19" ry="10" fill="#fafafa"/>
+  <rect x="59" y="34" width="44" height="6" rx="2" fill="#e0e0e0"/>
+  <!-- Eyes -->
+  <ellipse cx="73" cy="52" rx="6" ry="6.5" fill="white"/>
+  <ellipse cx="89" cy="52" rx="6" ry="6.5" fill="white"/>
+  <circle cx="74" cy="53" r="4" fill="#5d4037"/><circle cx="74" cy="53" r="2.2" fill="#1a1a1a"/>
+  <circle cx="90" cy="53" r="4" fill="#5d4037"/><circle cx="90" cy="53" r="2.2" fill="#1a1a1a"/>
+  <circle cx="75" cy="51" r="1.3" fill="white"/><circle cx="91" cy="51" r="1.3" fill="white"/>
+  <path d="M68 45 Q73 42 78 45" fill="none" stroke="#5d4037" stroke-width="2" stroke-linecap="round"/>
+  <path d="M84 45 Q89 42 94 45" fill="none" stroke="#5d4037" stroke-width="2" stroke-linecap="round"/>
+  <!-- Moustache -->
+  <path d="M71 59 Q76 56 81 59 Q86 56 91 59" fill="none" stroke="#8d6e63" stroke-width="2" stroke-linecap="round"/>
+  <path d="M73 63 Q81 70 89 63" fill="none" stroke="#c77b2e" stroke-width="2" stroke-linecap="round"/>
+  <path d="M74 63 Q81 69 88 63 Q81 67 74 63Z" fill="white" opacity="0.85"/>
+</svg>`,
+  'Domestic Worker': `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="dSkin" cx="50%" cy="35%"><stop offset="0%" stop-color="#b06030"/><stop offset="100%" stop-color="#8b4513"/></radialGradient>
+  </defs>
+  <ellipse cx="90" cy="192" rx="55" ry="7" fill="#0001" opacity="0.4"/>
+  <!-- BUCKET PROP -->
+  <path d="M130 132 L134 172 L162 172 L166 132Z" fill="#42a5f5"/>
+  <ellipse cx="148" cy="132" rx="18" ry="6" fill="#1e88e5"/>
+  <path d="M134 132 Q148 120 162 132" fill="none" stroke="#90caf9" stroke-width="3.5"/>
+  <!-- Supplies in bucket -->
+  <rect x="138" y="114" width="7" height="20" rx="3" fill="#81c784" transform="rotate(-8,141,124)"/>
+  <rect x="148" y="112" width="6" height="22" rx="3" fill="#ef5350" transform="rotate(6,151,123)"/>
+  <rect x="155" y="115" width="5" height="18" rx="2.5" fill="#fff176" transform="rotate(-4,157,124)"/>
+  <!-- Spray bottle -->
+  <rect x="118" y="100" width="16" height="28" rx="4" fill="#80deea"/>
+  <path d="M130 100 L134 94 L138 96 Q138 102 134 104Z" fill="#4dd0e1"/>
+  <rect x="118" y="112" width="10" height="4" rx="2" fill="#26c6da"/>
+  <!-- LEGS - pink dress -->
+  <path d="M54 128 Q40 160 36 176 L68 176 Q70 156 72 132Z" fill="#ec407a"/>
+  <path d="M108 128 Q122 160 126 176 L94 176 Q92 156 90 132Z" fill="#ec407a"/>
+  <path d="M36 176 Q40 186 90 186 Q140 186 126 176Z" fill="#f06292"/>
+  <!-- Feet -->
+  <path d="M36 174 Q30 182 50 184 Q58 184 58 177Z" fill="#4e342e"/>
+  <path d="M126 174 Q132 182 112 184 Q104 184 104 177Z" fill="#4e342e"/>
+  <!-- WHITE APRON -->
+  <path d="M62 88 Q60 108 58 130 L104 130 Q102 108 100 88 Q90 78 81 76 Q72 78 62 88Z" fill="#ec407a"/>
+  <!-- Apron overlay -->
+  <path d="M70 82 L70 132 L92 132 L92 82 Q81 79 70 82Z" fill="white" opacity="0.9"/>
+  <rect x="70" y="104" width="22" height="18" rx="3" fill="white" opacity="0.7"/>
+  <!-- Apron neck strap -->
+  <path d="M70 84 Q66 76 68 70 Q74 68 76 74 L76 84Z" fill="white" opacity="0.8"/>
+  <path d="M92 84 Q96 76 94 70 Q88 68 86 74 L86 84Z" fill="white" opacity="0.8"/>
+  <!-- RIGHT ARM - holding mop -->
+  <path d="M100 92 Q116 84 126 76 Q132 70 128 64 Q124 60 118 66 Q108 74 100 84Z" fill="url(#dSkin)"/>
+  <!-- Glove right -->
+  <path d="M118 62 Q128 56 132 62 Q130 70 122 72Z" fill="#f9c74f"/>
+  <path d="M122 58 Q130 52 134 58 Q132 64 126 64Z" fill="#f9c74f"/>
+  <!-- LEFT ARM - holding bucket handle -->
+  <path d="M62 90 Q46 82 34 72 Q28 66 34 60 Q40 56 46 64 Q54 76 62 86Z" fill="url(#dSkin)"/>
+  <!-- Glove left -->
+  <path d="M32 58 Q22 52 24 46 Q28 42 32 48Z" fill="#f9c74f"/>
+  <path d="M34 56 Q24 50 26 44 Q30 40 34 46Z" fill="#f9c74f"/>
+  <path d="M37 55 Q28 49 31 43 Q35 40 38 46Z" fill="#f9c74f"/>
+  <path d="M40 56 Q34 52 36 47 Q40 45 42 51Z" fill="#f9c74f"/>
+  <!-- MOP -->
+  <rect x="10" y="26" width="7" height="72" rx="3.5" fill="#a1887f"/>
+  <path d="M6 94 Q10 88 16 92" fill="none" stroke="#b0bec5" stroke-width="5" stroke-linecap="round"/>
+  <path d="M6 100 Q10 94 17 98" fill="none" stroke="#cfd8dc" stroke-width="4" stroke-linecap="round"/>
+  <path d="M7 106 Q11 100 17 104" fill="none" stroke="#b0bec5" stroke-width="4" stroke-linecap="round"/>
+  <path d="M8 112 Q12 107 17 110" fill="none" stroke="#cfd8dc" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- NECK + HEAD -->
+  <rect x="75" y="68" width="12" height="12" rx="5" fill="url(#dSkin)"/>
+  <ellipse cx="81" cy="52" rx="22" ry="23" fill="url(#dSkin)"/>
+  <ellipse cx="59" cy="52" rx="5" ry="6" fill="#8b4513"/>
+  <ellipse cx="103" cy="52" rx="5" ry="6" fill="#8b4513"/>
+  <!-- Hair - black bun -->
+  <path d="M59 44 Q61 22 81 20 Q101 22 103 44 Q98 32 81 30 Q64 32 59 44Z" fill="#1a1a1a"/>
+  <ellipse cx="86" cy="24" rx="11" ry="10" fill="#212121"/>
+  <!-- Bindi -->
+  <circle cx="81" cy="43" r="3.5" fill="#e53935"/>
+  <!-- Eyes -->
+  <ellipse cx="73" cy="54" rx="6" ry="6.5" fill="white"/>
+  <ellipse cx="89" cy="54" rx="6" ry="6.5" fill="white"/>
+  <circle cx="74" cy="55" r="4" fill="#5d4037"/><circle cx="74" cy="55" r="2.2" fill="#1a1a1a"/>
+  <circle cx="90" cy="55" r="4" fill="#5d4037"/><circle cx="90" cy="55" r="2.2" fill="#1a1a1a"/>
+  <circle cx="75" cy="53" r="1.3" fill="white"/><circle cx="91" cy="53" r="1.3" fill="white"/>
+  <!-- Eyeliner -->
+  <path d="M67 52 Q73 48 78 52" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M83 52 Q89 48 94 52" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M68 48 Q73 45 78 48" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round"/>
+  <path d="M84 48 Q89 45 94 48" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round"/>
+  <path d="M73 63 Q81 70 89 63" fill="none" stroke="#8b4513" stroke-width="2" stroke-linecap="round"/>
+  <path d="M74 63 Q81 69 88 63 Q81 67 74 63Z" fill="white" opacity="0.85"/>
+  <ellipse cx="68" cy="64" rx="7" ry="4" fill="#ff7043" opacity="0.3"/>
+  <ellipse cx="94" cy="64" rx="7" ry="4" fill="#ff7043" opacity="0.3"/>
+</svg>`,
+  'Painter': `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="ptSkin" cx="50%" cy="35%"><stop offset="0%" stop-color="#fcd5a0"/><stop offset="100%" stop-color="#e8a96a"/></radialGradient>
+  </defs>
+  <ellipse cx="90" cy="192" rx="55" ry="7" fill="#0001" opacity="0.4"/>
+  <!-- PAINT BUCKETS -->
+  <path d="M118 144 L122 172 L144 172 L148 144Z" fill="#1e88e5"/>
+  <ellipse cx="133" cy="144" rx="15" ry="5" fill="#1565c0"/>
+  <path d="M122 144 Q133 134 144 144" fill="none" stroke="#90caf9" stroke-width="3"/>
+  <path d="M140 136 L144 172 L158 172 L162 136Z" fill="#f9a825" opacity="0.9"/>
+  <ellipse cx="151" cy="136" rx="11" ry="4" fill="#e65100"/>
+  <!-- Paint splatter on floor -->
+  <ellipse cx="130" cy="176" rx="22" ry="5" fill="#1e88e5" opacity="0.4"/>
+  <ellipse cx="110" cy="178" rx="10" ry="3" fill="#1e88e5" opacity="0.3"/>
+  <!-- Paint tray -->
+  <path d="M8 138 L12 154 L48 154 L52 138Z" fill="#e0e0e0"/>
+  <path d="M10 140 L14 152 L46 152 L50 140Z" fill="#1e88e5" opacity="0.85"/>
+  <!-- Roller drip -->
+  <path d="M28 154 Q28 162 26 167" fill="none" stroke="#1e88e5" stroke-width="3" stroke-linecap="round"/>
+  <!-- LEGS - white overalls with paint splatters -->
+  <path d="M68 130 Q66 154 62 174 Q67 176 74 176 Q76 154 78 132Z" fill="#eceff1"/>
+  <path d="M94 130 Q96 154 100 174 Q95 176 88 176 Q86 154 84 132Z" fill="#eceff1"/>
+  <!-- Paint spots on legs -->
+  <circle cx="67" cy="148" r="5" fill="#1e88e5" opacity="0.7"/>
+  <circle cx="97" cy="155" r="4" fill="#f9a825" opacity="0.8"/>
+  <circle cx="70" cy="162" r="3.5" fill="#e53935" opacity="0.6"/>
+  <path d="M58 172 Q55 181 70 182 Q77 182 76 175Z" fill="#37474f"/>
+  <path d="M103 172 Q106 181 91 182 Q84 182 85 175Z" fill="#37474f"/>
+  <!-- TORSO - white overalls -->
+  <path d="M60 86 Q58 108 56 132 L106 132 Q104 108 102 86 Q92 76 81 74 Q70 76 60 86Z" fill="#eceff1"/>
+  <!-- Paint splatters on torso -->
+  <circle cx="68" cy="98" r="6" fill="#ef5350" opacity="0.75"/>
+  <circle cx="90" cy="104" r="5" fill="#1e88e5" opacity="0.7"/>
+  <circle cx="76" cy="116" r="4" fill="#ffd600" opacity="0.9"/>
+  <circle cx="98" cy="94" r="7" fill="#66bb6a" opacity="0.65"/>
+  <circle cx="64" cy="114" r="4.5" fill="#ab47bc" opacity="0.7"/>
+  <!-- Drip streaks -->
+  <path d="M68 104 Q69 112 67 118" fill="none" stroke="#ef5350" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+  <path d="M98 101 Q99 110 97 116" fill="none" stroke="#66bb6a" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+  <!-- Overalls bib -->
+  <rect x="69" y="74" width="24" height="32" rx="4" fill="#cfd8dc"/>
+  <rect x="73" y="78" width="16" height="12" rx="2" fill="#b0bec5"/>
+  <!-- Straps -->
+  <path d="M69 74 L63 62 L69 60 L73 74Z" fill="#cfd8dc"/>
+  <path d="M93 74 L99 62 L93 60 L89 74Z" fill="#cfd8dc"/>
+  <!-- RIGHT ARM holding roller -->
+  <path d="M100 92 Q116 82 126 72 Q132 66 128 60 Q124 56 118 62 Q108 72 100 84Z" fill="url(#ptSkin)"/>
+  <!-- Glove right -->
+  <path d="M118 58 Q128 52 132 58 Q130 66 122 68Z" fill="#f9a825"/>
+  <path d="M122 54 Q130 48 134 54 Q132 60 126 60Z" fill="#f9a825"/>
+  <path d="M124 52 Q132 46 135 52 Q134 58 128 58Z" fill="#f9a825"/>
+  <!-- Paint Roller in right hand -->
+  <rect x="110" y="34" width="7" height="36" rx="3.5" fill="#8d6e63" transform="rotate(22,113,52)"/>
+  <rect x="100" y="26" width="26" height="14" rx="7" fill="#90a4ae" transform="rotate(22,113,33)"/>
+  <path d="M100 26 Q113 20 126 26" fill="#1e88e5" opacity="0.8" transform="rotate(22,113,26)"/>
+  <!-- LEFT ARM - holding paint brush/tool -->
+  <path d="M62 90 Q48 80 38 68 Q34 60 40 56 Q46 54 50 62 Q58 74 64 86Z" fill="url(#ptSkin)"/>
+  <!-- Glove left -->
+  <path d="M38 54 Q28 48 30 42 Q34 38 38 44Z" fill="#f9a825"/>
+  <path d="M40 52 Q30 46 32 40 Q36 36 40 42Z" fill="#f9a825"/>
+  <path d="M43 51 Q34 45 37 39 Q41 36 44 42Z" fill="#f9a825"/>
+  <path d="M46 52 Q40 48 42 43 Q46 41 48 47Z" fill="#f9a825"/>
+  <!-- NECK + HEAD -->
+  <rect x="75" y="66" width="12" height="12" rx="5" fill="url(#ptSkin)"/>
+  <ellipse cx="81" cy="50" rx="22" ry="23" fill="url(#ptSkin)"/>
+  <ellipse cx="59" cy="50" rx="5" ry="6" fill="#e8a96a"/>
+  <ellipse cx="103" cy="50" rx="5" ry="6" fill="#e8a96a"/>
+  <!-- Paint smudge on face -->
+  <ellipse cx="70" cy="40" rx="9" ry="5" fill="#1e88e5" opacity="0.35" transform="rotate(-15,70,40)"/>
+  <!-- Blue cap -->
+  <path d="M59 40 Q59 36 81 35 Q103 36 103 40 L105 44 Q81 42 57 44Z" fill="#1565c0"/>
+  <path d="M61 42 Q61 22 81 20 Q101 22 101 42Z" fill="#1976d2"/>
+  <ellipse cx="66" cy="42" rx="10" ry="4" fill="#0d47a1"/>
+  <!-- Eyes -->
+  <ellipse cx="73" cy="52" rx="6" ry="6.5" fill="white"/>
+  <ellipse cx="89" cy="52" rx="6" ry="6.5" fill="white"/>
+  <circle cx="74" cy="53" r="4" fill="#5d4037"/><circle cx="74" cy="53" r="2.2" fill="#1a1a1a"/>
+  <circle cx="90" cy="53" r="4" fill="#5d4037"/><circle cx="90" cy="53" r="2.2" fill="#1a1a1a"/>
+  <circle cx="75" cy="51" r="1.3" fill="white"/><circle cx="91" cy="51" r="1.3" fill="white"/>
+  <path d="M68 45 Q73 42 78 45" fill="none" stroke="#5d4037" stroke-width="2" stroke-linecap="round"/>
+  <path d="M84 45 Q89 42 94 45" fill="none" stroke="#5d4037" stroke-width="2" stroke-linecap="round"/>
+  <path d="M73 61 Q81 68 89 61" fill="none" stroke="#c77b2e" stroke-width="2" stroke-linecap="round"/>
+  <path d="M74 61 Q81 67 88 61 Q81 65 74 61Z" fill="white" opacity="0.85"/>
+</svg>`,
+  'Carpenter': `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="cpSkin" cx="50%" cy="35%"><stop offset="0%" stop-color="#fcd5a0"/><stop offset="100%" stop-color="#e8a96a"/></radialGradient>
+  </defs>
+  <ellipse cx="90" cy="192" rx="55" ry="7" fill="#0001" opacity="0.4"/>
+  <!-- WORKBENCH -->
+  <rect x="14" y="138" width="140" height="12" rx="4" fill="#8d6e63"/>
+  <rect x="14" y="138" width="140" height="4" rx="2" fill="#a1887f"/>
+  <rect x="18" y="150" width="8" height="34" rx="3" fill="#795548"/>
+  <rect x="142" y="150" width="8" height="34" rx="3" fill="#795548"/>
+  <!-- Wood plank on bench -->
+  <rect x="22" y="130" width="80" height="10" rx="3" fill="#a1887f"/>
+  <rect x="22" y="130" width="80" height="3" rx="1.5" fill="#bcaaa4"/>
+  <!-- Sawdust -->
+  <ellipse cx="80" cy="145" rx="60" ry="5" fill="#d7ccc8" opacity="0.5"/>
+  <!-- Nails on bench -->
+  <rect x="106" y="134" width="3" height="10" rx="1.5" fill="#bdbdbd" transform="rotate(-5,107,139)"/>
+  <rect x="114" y="133" width="3" height="10" rx="1.5" fill="#bdbdbd" transform="rotate(8,115,138)"/>
+  <rect x="122" y="134" width="3" height="10" rx="1.5" fill="#bdbdbd" transform="rotate(-3,123,139)"/>
+  <!-- Measuring tape on bench -->
+  <rect x="128" y="132" width="18" height="12" rx="4" fill="#f9a825"/>
+  <rect x="130" y="134" width="14" height="8" rx="3" fill="#fbc02d"/>
+  <!-- LEGS - brown work pants -->
+  <path d="M68 130 Q66 152 62 172 Q67 174 74 174 Q76 152 78 132Z" fill="#5d4037"/>
+  <path d="M94 130 Q96 152 100 172 Q95 174 88 174 Q86 152 84 132Z" fill="#5d4037"/>
+  <path d="M58 170 Q55 179 70 180 Q77 180 76 173Z" fill="#2d2d2d"/>
+  <path d="M103 170 Q106 179 91 180 Q84 180 85 173Z" fill="#2d2d2d"/>
+  <!-- TORSO - brown work shirt with apron -->
+  <path d="M60 86 Q58 106 56 130 L106 130 Q104 106 102 86 Q92 76 81 74 Q70 76 60 86Z" fill="#6d4c41"/>
+  <!-- Plaid/flannel lines -->
+  <path d="M60 98 Q81 100 102 98" stroke="#5d4037" stroke-width="2" fill="none" opacity="0.5"/>
+  <path d="M60 108 Q81 110 102 108" stroke="#5d4037" stroke-width="2" fill="none" opacity="0.5"/>
+  <path d="M60 118 Q81 120 102 118" stroke="#5d4037" stroke-width="2" fill="none" opacity="0.5"/>
+  <path d="M74 76 L74 130" stroke="#5d4037" stroke-width="2" fill="none" opacity="0.4"/>
+  <path d="M88 76 L88 130" stroke="#5d4037" stroke-width="2" fill="none" opacity="0.4"/>
+  <!-- Apron overlay -->
+  <path d="M70 82 Q81 80 92 82 L96 130 L66 130Z" fill="#8d6e63" opacity="0.8"/>
+  <rect x="70" y="102" width="22" height="18" rx="3" fill="#795548" opacity="0.9"/>
+  <!-- Toolbelt -->
+  <rect x="56" y="120" width="50" height="10" rx="5" fill="#3e2723"/>
+  <rect x="56" y="124" width="50" height="2" fill="#4e342e" opacity="0.5"/>
+  <!-- Pencil behind ear -->
+  <rect x="98" y="40" width="3.5" height="16" rx="1.75" fill="#ffd54f" transform="rotate(20,99,48)"/>
+  <path d="M101 53 L104 53 L102.5 58Z" fill="#ef5350" transform="rotate(20,103,55)"/>
+  <!-- RIGHT ARM holding hammer -->
+  <path d="M100 88 Q116 78 126 68 Q132 62 128 56 Q124 52 118 58 Q108 68 100 80Z" fill="url(#cpSkin)"/>
+  <!-- Hammer -->
+  <rect x="110" y="30" width="8" height="34" rx="4" fill="#6d4c41" transform="rotate(18,114,47)"/>
+  <rect x="104" y="24" width="24" height="14" rx="4" fill="#5d4037" transform="rotate(18,116,31)"/>
+  <rect x="104" y="24" width="9" height="14" rx="3" fill="#78909c" transform="rotate(18,108,31)"/>
+  <!-- LEFT ARM holding plank end -->
+  <path d="M62 88 Q48 78 38 66 Q34 58 40 54 Q46 52 50 60 Q58 72 64 84Z" fill="url(#cpSkin)"/>
+  <!-- NECK + HEAD -->
+  <rect x="75" y="66" width="12" height="12" rx="5" fill="url(#cpSkin)"/>
+  <ellipse cx="81" cy="50" rx="22" ry="23" fill="url(#cpSkin)"/>
+  <ellipse cx="59" cy="50" rx="5" ry="6" fill="#e8a96a"/>
+  <ellipse cx="103" cy="50" rx="5" ry="6" fill="#e8a96a"/>
+  <!-- Brown hair + stubble -->
+  <path d="M60 42 Q62 22 81 20 Q100 22 102 42 Q98 30 81 28 Q64 30 60 42Z" fill="#4e342e"/>
+  <!-- Stubble -->
+  <path d="M63 64 Q66 72 70 76 Q81 80 92 76 Q96 72 99 64 Q90 68 81 70 Q72 68 63 64Z" fill="#4e342e" opacity="0.55"/>
+  <!-- Brown hard hat -->
+  <ellipse cx="81" cy="32" rx="26" ry="8" fill="#795548"/>
+  <path d="M57 32 Q57 10 81 8 Q105 10 105 32Z" fill="#8d6e63"/>
+  <path d="M64 18 Q79 12 96 16" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Eyes -->
+  <ellipse cx="73" cy="52" rx="6" ry="6.5" fill="white"/>
+  <ellipse cx="89" cy="52" rx="6" ry="6.5" fill="white"/>
+  <circle cx="74" cy="53" r="4" fill="#5d4037"/><circle cx="74" cy="53" r="2.2" fill="#1a1a1a"/>
+  <circle cx="90" cy="53" r="4" fill="#5d4037"/><circle cx="90" cy="53" r="2.2" fill="#1a1a1a"/>
+  <circle cx="75" cy="51" r="1.3" fill="white"/><circle cx="91" cy="51" r="1.3" fill="white"/>
+  <path d="M68 45 Q73 42 78 45" fill="none" stroke="#3e2723" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M84 45 Q89 42 94 45" fill="none" stroke="#3e2723" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M73 62 Q81 69 89 62" fill="none" stroke="#c77b2e" stroke-width="2" stroke-linecap="round"/>
+  <path d="M74 62 Q81 68 88 62 Q81 66 74 62Z" fill="white" opacity="0.85"/>
+</svg>`,
+  'Mason': `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="mSkin" cx="50%" cy="35%"><stop offset="0%" stop-color="#b06030"/><stop offset="100%" stop-color="#8b4513"/></radialGradient>
+  </defs>
+  <ellipse cx="90" cy="192" rx="55" ry="7" fill="#0001" opacity="0.4"/>
+  <!-- BRICK WALL -->
+  <rect x="116" y="106" width="56" height="12" rx="2" fill="#ef9a9a"/>
+  <rect x="116" y="90" width="56" height="12" rx="2" fill="#e57373"/>
+  <rect x="116" y="74" width="56" height="12" rx="2" fill="#ef9a9a"/>
+  <!-- Mortar lines -->
+  <line x1="116" y1="102" x2="172" y2="102" stroke="#d4a27a" stroke-width="2"/>
+  <line x1="116" y1="86" x2="172" y2="86" stroke="#d4a27a" stroke-width="2"/>
+  <!-- Vertical joints row 1 -->
+  <line x1="130" y1="106" x2="130" y2="118" stroke="#d4a27a" stroke-width="1.5"/>
+  <line x1="150" y1="106" x2="150" y2="118" stroke="#d4a27a" stroke-width="1.5"/>
+  <!-- Vertical joints row 2 -->
+  <line x1="140" y1="90" x2="140" y2="102" stroke="#d4a27a" stroke-width="1.5"/>
+  <line x1="162" y1="90" x2="162" y2="102" stroke="#d4a27a" stroke-width="1.5"/>
+  <!-- Vertical joints row 3 -->
+  <line x1="130" y1="74" x2="130" y2="86" stroke="#d4a27a" stroke-width="1.5"/>
+  <line x1="150" y1="74" x2="150" y2="86" stroke="#d4a27a" stroke-width="1.5"/>
+  <!-- Partial brick in hand -->
+  <rect x="118" y="118" width="54" height="14" rx="2" fill="#e57373" opacity="0.6"/>
+  <!-- MORTAR TUB -->
+  <path d="M8 144 L14 170 L48 170 L54 144Z" fill="#b0bec5"/>
+  <ellipse cx="31" cy="144" rx="23" ry="7" fill="#90a4ae"/>
+  <!-- Mortar mix inside -->
+  <ellipse cx="31" cy="144" rx="18" ry="5" fill="#9e9e9e"/>
+  <!-- Water bucket -->
+  <path d="M114 144 L118 172 L138 172 L142 144Z" fill="#42a5f5"/>
+  <ellipse cx="128" cy="144" rx="14" ry="4.5" fill="#1e88e5"/>
+  <path d="M118 144 Q128 134 138 144" fill="none" stroke="#90caf9" stroke-width="3"/>
+  <!-- LEGS - orange safety pants -->
+  <path d="M68 128 Q66 152 62 172 Q67 174 74 174 Q76 152 78 130Z" fill="#e64a19"/>
+  <path d="M94 128 Q96 152 100 172 Q95 174 88 174 Q86 152 84 130Z" fill="#e64a19"/>
+  <path d="M58 170 Q55 179 70 180 Q77 180 76 173Z" fill="#2d2d2d"/>
+  <path d="M103 170 Q106 179 91 180 Q84 180 85 173Z" fill="#2d2d2d"/>
+  <!-- TORSO - yellow hi-vis vest -->
+  <path d="M60 86 Q58 106 56 130 L106 130 Q104 106 102 86 Q92 76 81 74 Q70 76 60 86Z" fill="#f9a825"/>
+  <!-- Vest reflective panels -->
+  <path d="M60 86 Q58 98 57 114 L72 114 L72 76 Q68 76 60 86Z" fill="#e65100"/>
+  <path d="M102 86 Q104 98 105 114 L90 114 L90 76 Q94 76 102 86Z" fill="#e65100"/>
+  <!-- Reflective strips -->
+  <path d="M57 108 L72 108 L72 112 L57 112Z" fill="#fff176"/>
+  <path d="M90 108 L105 108 L105 112 L90 112Z" fill="#fff176"/>
+  <rect x="57" y="116" width="48" height="5" rx="2" fill="#fff176" opacity="0.85"/>
+  <!-- Belt -->
+  <rect x="57" y="120" width="48" height="9" rx="4" fill="#3e2723"/>
+  <rect x="75" y="118" width="12" height="13" rx="2" fill="#6d4c41"/>
+  <!-- RIGHT ARM holding trowel -->
+  <path d="M100 90 Q116 80 126 70 Q132 64 128 58 Q124 54 118 60 Q108 70 100 82Z" fill="url(#mSkin)"/>
+  <!-- Trowel -->
+  <rect x="118" y="32" width="7" height="28" rx="3.5" fill="#6d4c41" transform="rotate(20,121,46)"/>
+  <path d="M110 26 L122 20 L134 28 L122 50Z" fill="#90a4ae" transform="rotate(20,122,35)"/>
+  <path d="M112 28 Q122 23 132 30 Q122 36 112 28Z" fill="#cfd8dc" opacity="0.9" transform="rotate(20,122,29)"/>
+  <!-- LEFT ARM holding brick -->
+  <path d="M62 88 Q46 78 34 66 Q28 58 34 52 Q40 48 46 56 Q56 70 62 84Z" fill="url(#mSkin)"/>
+  <!-- Brick in hand -->
+  <rect x="12" y="58" width="34" height="18" rx="3" fill="#ef5350"/>
+  <line x1="12" y1="67" x2="46" y2="67" stroke="#c62828" stroke-width="1.2"/>
+  <line x1="29" y1="58" x2="29" y2="76" stroke="#c62828" stroke-width="1.2"/>
+  <!-- NECK + HEAD -->
+  <rect x="75" y="66" width="12" height="12" rx="5" fill="url(#mSkin)"/>
+  <ellipse cx="81" cy="50" rx="22" ry="23" fill="url(#mSkin)"/>
+  <ellipse cx="59" cy="50" rx="5" ry="6" fill="#8b4513"/>
+  <ellipse cx="103" cy="50" rx="5" ry="6" fill="#8b4513"/>
+  <!-- Dark hair -->
+  <path d="M59 42 Q61 20 81 18 Q101 20 103 42 Q98 30 81 28 Q64 30 59 42Z" fill="#1a1a1a"/>
+  <!-- RED Hard hat -->
+  <ellipse cx="81" cy="30" rx="27" ry="9" fill="#c62828"/>
+  <path d="M56 30 Q56 8 81 6 Q106 8 106 30Z" fill="#e53935"/>
+  <path d="M63 16 Q79 10 97 14" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="73" y="18" width="16" height="9" rx="3" fill="rgba(0,0,0,0.2)"/>
+  <!-- Eyes -->
+  <ellipse cx="73" cy="52" rx="6" ry="6.5" fill="white"/>
+  <ellipse cx="89" cy="52" rx="6" ry="6.5" fill="white"/>
+  <circle cx="74" cy="53" r="4" fill="#5d4037"/><circle cx="74" cy="53" r="2.2" fill="#1a1a1a"/>
+  <circle cx="90" cy="53" r="4" fill="#5d4037"/><circle cx="90" cy="53" r="2.2" fill="#1a1a1a"/>
+  <circle cx="75" cy="51" r="1.3" fill="white"/><circle cx="91" cy="51" r="1.3" fill="white"/>
+  <path d="M68 45 Q73 42 78 45" fill="none" stroke="#1a1a1a" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M84 45 Q89 42 94 45" fill="none" stroke="#1a1a1a" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Moustache -->
+  <path d="M70 60 Q75 57 81 60 Q87 57 92 60" fill="none" stroke="#4e342e" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M73 64 Q81 71 89 64" fill="none" stroke="#8b4513" stroke-width="2" stroke-linecap="round"/>
+  <path d="M74 64 Q81 70 88 64 Q81 68 74 64Z" fill="white" opacity="0.85"/>
+</svg>`
+};
+
+// ── RENDER CATEGORY GRID WITH LIVE COUNTS ─────────────────────
+function renderCategoryGrid(counts) {
+  const grid = document.getElementById('categoryGrid');
+  grid.innerHTML = '';
+
+  // Update subtext to show locality context
+  const locality = sessionStorage.getItem('locality') || '';
+  const subtext = document.getElementById('categorySubtext');
+  if (subtext && locality && counts) {
+    subtext.innerHTML = `Showing workers near <strong style="color:var(--orange)">📍 ${escHtml(locality)}</strong>`;
+  }
+
+  CATEGORIES.forEach(cat => {
+    const count = counts ? (counts[cat.key] ?? 0) : '…';
+    const card = document.createElement('div');
+    card.className = 'cat-card';
+    const svgIllu = CAT_SVG[cat.key] || `<svg viewBox="0 0 140 140"><text x="70" y="80" text-anchor="middle" font-size="60">${cat.icon}</text></svg>`;
+    card.innerHTML = `
+      <span class="cat-badge">${count} worker${count !== 1 ? 's' : ''}</span>
+      <div class="cat-illu">
+        <div class="cat-illu-bg ${cat.bg}"></div>
+        <span class="spark"></span><span class="spark"></span><span class="spark"></span>
+        ${svgIllu}
+      </div>
+      <div class="cat-body">
+        <div class="cat-title-row">
+          <h3>${cat.key}</h3>
+        </div>
+        <p>${cat.desc}</p>
+      </div>
+    `;
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      document.getElementById('searchCategory').value = cat.key;
+      // Show/hide cook preference filter
+      const isCook = cat.key === 'Cook';
+      document.getElementById('cookPrefRow').style.display = isCook ? 'block' : 'none';
+      if (!isCook) {
+        const allRadio = document.querySelector('input[name="cookPref"][value=""]');
+        if (allRadio) allRadio.checked = true;
+      }
+      switchTab('directory');
+      const locality = sessionStorage.getItem('locality') || '';
+      loadWorkers(cat.key, locality);
+    });
+    grid.appendChild(card);
+  });
+}
+
+// ── FETCH WORKER COUNTS ────────────────────────────────────────
+function fetchWorkerCounts() {
+  const locality = sessionStorage.getItem('locality') || '';
+  let url = 'api.php?action=worker_counts';
+  if (locality) url += '&locality=' + encodeURIComponent(locality);
+  fetch(url)
+    .then(r => r.json())
+    .then(counts => renderCategoryGrid(counts))
+    .catch(() => renderCategoryGrid(null));
+}
+
+// ── WORKER SECTION WRAPPER (points to #workerSection) ─────────
+const _origLoadWorkers = loadWorkers;
+function loadWorkers(category, locality, cookPref) {
+  const section = document.getElementById('workerSection');
+  if (!section) return;
+  const t = T[currentLang];
+  section.innerHTML = `<h2>${t?.loading || 'Loading workers...'}</h2>`;
+  let url = 'api.php?action=get_workers&';
+  if (locality) url += `locality=${encodeURIComponent(locality)}&`;
+  if (category) url += `category=${encodeURIComponent(category)}&`;
+  fetch(url)
+    .then(r => r.json())
+    .then(workers => {
+      // Filter by cook preference if selected
+      let filtered = workers;
+      if (category === 'Cook' && cookPref) {
+        filtered = workers.filter(w => {
+          const ct = (w.cookType || '').toLowerCase();
+          return ct === cookPref.toLowerCase() || ct === 'both';
+        });
+      }
+      window._cachedWorkers = filtered;
+      const loc = locality || sessionStorage.getItem('locality') || '';
+      const cats = t.categories || {};
+      const catName = category && cats[category] ? cats[category].name : category;
+      let heading = t.workerHeading || 'Service Directory';
+      if (loc && catName)   heading = `${catName} ${t.workerNear || 'workers near'} ${loc}`;
+      else if (loc)         heading = `${t.workerNear || 'Workers near'} ${loc}`;
+      else if (catName)     heading = catName;
+      if (cookPref)         heading += ` · ${cookPref}`;
+      section.innerHTML = `<h2>${escHtml(heading)}</h2>`;
+      if (!filtered.length) {
+        section.innerHTML += `<p class="no-workers">${t.noWorkers || 'No workers found.'}</p>`;
+        return;
+      }
+      filtered.forEach(w => renderWorkerCard(section, w, t));
+    })
+    .catch(err => {
+      section.innerHTML = `<p style="color:red;">⚠️ Failed to load: ${err.message}</p>`;
+    });
+}
+
+// ── SEARCH BUTTON ──────────────────────────────────────────────
+// Show cook preference filter when Cook is selected
+document.getElementById('searchCategory').addEventListener('change', function () {
+  const isCook = this.value === 'Cook';
+  document.getElementById('cookPrefRow').style.display = isCook ? 'block' : 'none';
+  if (!isCook) {
+    // Reset cook preference to "All"
+    const allRadio = document.querySelector('input[name="cookPref"][value=""]');
+    if (allRadio) allRadio.checked = true;
+  }
+});
+
+document.getElementById('searchBtn').addEventListener('click', function () {
+  const category  = document.getElementById('searchCategory').value || '';
+  const locality  = sessionStorage.getItem('locality') || '';
+  const cookPref  = (category === 'Cook')
+    ? (document.querySelector('input[name="cookPref"]:checked')?.value || '')
+    : '';
+  switchTab('directory');
+  loadWorkers(category, locality, cookPref);
+});
+
+// ── AUTH MODAL ─────────────────────────────────────────────────
+function openLoginModal(tab) {
+  document.getElementById('loginModal').style.display = 'flex';
+  switchAuthTab(tab || 'login');
+}
+function switchAuthTab(tab) {
+  ['login','register'].forEach(t => {
+    document.getElementById('panel' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+    document.getElementById('tab'   + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+  });
+  document.getElementById('loginMsg').className    = 'auth-msg';
+  document.getElementById('registerMsg').className = 'auth-msg';
+}
+async function doLogin() {
+  const identifier = document.getElementById('loginId').value.trim();
+  const password   = document.getElementById('loginPwd').value.trim();
+  const msg = document.getElementById('loginMsg');
+  const btn = document.getElementById('loginBtn');
+  msg.className = 'auth-msg';
+  if (!identifier || !password) { msg.className='auth-msg error'; msg.textContent='Fill in all fields.'; return; }
+  btn.disabled=true; btn.textContent='Logging in…';
+  try {
+    const res  = await fetch('auth.php?action=login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({identifier, password}) });
+    const data = await res.json();
+    if (data.success) {
+      sessionStorage.setItem('user_name', data.user.name);
+      sessionStorage.setItem('user_role', data.user.role);
+      if (data.user.role === 'worker' && data.user.phone) sessionStorage.setItem('worker_phone', data.user.phone);
+      updateAuthUI(data.user);
+      document.getElementById('loginModal').style.display = 'none';
+    } else { msg.className='auth-msg error'; msg.textContent=data.message; }
+  } catch(e) { msg.className='auth-msg error'; msg.textContent='Connection error.'; }
+  finally { btn.disabled=false; btn.textContent='Login'; }
+}
+async function doRegister() {
+  const name=document.getElementById('regName').value.trim(), email=document.getElementById('regEmail').value.trim(),
+        phone=document.getElementById('regPhone').value.trim(), password=document.getElementById('regPwd').value.trim(),
+        role=document.getElementById('regRole').value;
+  const msg=document.getElementById('registerMsg'), btn=document.getElementById('registerBtn');
+  msg.className='auth-msg';
+  if (!name) { msg.className='auth-msg error'; msg.textContent='Name is required.'; return; }
+  if (!email && !phone) { msg.className='auth-msg error'; msg.textContent='Provide email or phone.'; return; }
+  if (password.length<6) { msg.className='auth-msg error'; msg.textContent='Password must be 6+ chars.'; return; }
+  btn.disabled=true; btn.textContent='Creating…';
+  try {
+    const res=await fetch('auth.php?action=register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,phone,password,role})});
+    const data=await res.json();
+    if (data.success) {
+      sessionStorage.setItem('user_name',data.user.name); sessionStorage.setItem('user_role',data.user.role);
+      if (data.user.role === 'worker' && data.user.phone) sessionStorage.setItem('worker_phone', data.user.phone);
+      msg.className='auth-msg success'; msg.textContent='✅ Account created!';
+      setTimeout(()=>{ updateAuthUI(data.user); document.getElementById('loginModal').style.display='none'; },900);
+    } else { msg.className='auth-msg error'; msg.textContent=data.message; }
+  } catch(e) { msg.className='auth-msg error'; msg.textContent='Connection error.'; }
+  finally { btn.disabled=false; btn.textContent='Create Account'; }
+}
+async function doLogout() {
+  await fetch('auth.php?action=logout');
+  sessionStorage.removeItem('user_name'); sessionStorage.removeItem('user_role'); sessionStorage.removeItem('worker_phone');
+  updateAuthUI(null);
+}
+function updateAuthUI(user) {
+  const ab=document.getElementById('authButtons'), ub=document.getElementById('userBar'), gr=document.getElementById('userGreeting');
+  const profileBtn   = document.getElementById('myProfileBtn');
+  const workerBanner = document.getElementById('workerAvailBanner');
+  if (user) {
+    ab.style.display='none'; ub.style.display='flex'; gr.textContent='👋 '+user.name;
+    if (profileBtn) profileBtn.style.display = (user.role === 'worker') ? 'inline-flex' : 'none';
+    if (workerBanner) {
+      if (user.role === 'worker') {
+        workerBanner.style.display = 'block';
+        // Auto-set to Available then load current status
+        fetch('api.php?action=auto_set_available', { method: 'POST' })
+          .then(() => loadWorkerAvailability())
+          .catch(() => loadWorkerAvailability());
+      } else {
+        workerBanner.style.display = 'none';
+      }
+    }
+  } else {
+    ab.style.display='flex'; ub.style.display='none'; gr.textContent='';
+    if (workerBanner) workerBanner.style.display = 'none';
+  }
+}
+
+// ── BANNER: load current availability ──────────────────────────
+async function loadWorkerAvailability() {
+  try {
+    const res  = await fetch('api.php?action=my_profile');
+    const data = await res.json();
+    if (data.success && data.worker) {
+      selectBannerAvail(data.worker.availability || 'Available');
+    }
+  } catch(e) { /* silent */ }
+}
+
+// ── BANNER: pill selection ──────────────────────────────────────
+let _bannerAvail = 'Available';
+function selectBannerAvail(val) {
+  _bannerAvail = val;
+
+  // Reset all toggle buttons
+  ['pill_Available','pill_Busy','pill_Emergency','pill_Offline'].forEach(id => {
+    const p = document.getElementById(id);
+    if (!p) return;
+    p.className = 'avail-toggle-btn';
+  });
+
+  // Activate selected
+  const map = {
+    'Available':      { id: 'pill_Available',  cls: 'active-available', dotCls: 'dot-available', bg: '#e8f5e9', color: '#2e7d32' },
+    'Busy':           { id: 'pill_Busy',        cls: 'active-busy',      dotCls: 'dot-busy',      bg: '#fff8e1', color: '#f57f17' },
+    'Emergency Only': { id: 'pill_Emergency',   cls: 'active-emergency', dotCls: 'dot-emergency', bg: '#ffebee', color: '#c62828' },
+    'Offline':        { id: 'pill_Offline',     cls: 'active-offline',   dotCls: 'dot-offline',   bg: '#f5f5f5', color: '#616161' }
+  };
+  const cfg = map[val];
+  if (cfg) {
+    const p = document.getElementById(cfg.id);
+    if (p) p.classList.add(cfg.cls);
+
+    // Update status badge
+    const badge = document.getElementById('bannerCurrentAvail');
+    const dot   = document.getElementById('bannerDot');
+    if (badge) {
+      badge.style.background = cfg.bg;
+      badge.style.color      = cfg.color;
+      badge.style.padding    = '4px 12px';
+      badge.style.borderRadius = '20px';
+      badge.style.fontWeight = '700';
+      badge.style.fontSize   = '12px';
+      badge.style.display    = 'inline-flex';
+      badge.style.alignItems = 'center';
+      badge.style.gap        = '6px';
+      // Update label text (keep dot span, replace text)
+      const label = val === 'Available' ? 'Available' : val === 'Busy' ? 'Busy' : val === 'Offline' ? 'Offline' : 'Emergency Only';
+      badge.innerHTML = `<span class="status-dot ${cfg.dotCls}" id="bannerDot"></span> ${label}`;
+    }
+  }
+}
+
+// ── BANNER: save ────────────────────────────────────────────────
+async function saveBannerAvail() {
+  const btn = document.getElementById('bannerSaveBtn');
+  const fb  = document.getElementById('bannerFeedback');
+  btn.disabled = true; btn.innerHTML = '<span>⏳</span> Saving…';
+  fb.className = 'banner-feedback';
+  try {
+    const res  = await fetch('api.php?action=update_worker', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ availability: _bannerAvail })
+    });
+    const data = await res.json();
+    if (data.success) {
+      fb.className = 'banner-feedback ok';
+      const emoji = _bannerAvail === 'Available' ? '🟢' : _bannerAvail === 'Busy' ? '🟡' : '🔴';
+      fb.textContent = `${emoji} Status saved: ${_bannerAvail}. Customers ${_bannerAvail === 'Available' ? 'can now see you.' : 'will not see you until you are Available.'}`;
+      setTimeout(() => { fb.className = 'banner-feedback'; }, 4000);
+    } else {
+      fb.className = 'banner-feedback err';
+      fb.textContent = '❌ ' + (data.message || 'Update failed.');
+    }
+  } catch(e) {
+    fb.className = 'banner-feedback err';
+    fb.textContent = '❌ Connection error.';
+  } finally {
+    btn.disabled = false; btn.innerHTML = '<span>💾</span> Save Status';
+  }
+}
+async function checkSession() {
+  try {
+    const res=await fetch('auth.php?action=session'); const data=await res.json();
+    if (data.logged_in && data.user) {
+      sessionStorage.setItem('user_name',data.user.name); sessionStorage.setItem('user_role',data.user.role);
+      updateAuthUI(data.user);
+      if (data.user.role === 'worker') {
+        fetch('api.php?action=my_profile').then(r=>r.json()).then(p=>{
+          if (p.success && p.worker && p.worker.phone) sessionStorage.setItem('worker_phone', p.worker.phone);
+        }).catch(()=>{});
+      }
+    }
+    else { const name=sessionStorage.getItem('user_name'); if(name) updateAuthUI({name,role:sessionStorage.getItem('user_role')}); }
+  } catch(e) { const name=sessionStorage.getItem('user_name'); if(name) updateAuthUI({name,role:sessionStorage.getItem('user_role')}); }
+}
+
+// ── ON LOAD ────────────────────────────────────────────────────
+window.addEventListener('load', function() {
+  checkSession();
+
+  // language
+  const savedLang = localStorage.getItem('preferredLang') || 'en';
+  const langDD = document.getElementById('langSelect');
+  if (langDD) { langDD.value = savedLang; }
+  currentLang = savedLang;
+  applyTranslations(savedLang);
+
+  // saved location info
+  const loc = sessionStorage.getItem('locality');
+  const el  = document.getElementById('savedLocationInfo');
+  if (el) el.textContent = loc ? '📍 Your area: ' + loc : 'No location set';
+
+  // render categories first with placeholder, then fetch live counts
+  renderCategoryGrid(null);
+  fetchWorkerCounts();
+});
+
+document.getElementById('langSelect')?.addEventListener('change', function () {
+  localStorage.setItem('preferredLang', this.value);
+  applyTranslations(this.value);
+});
+</script>
+</body>
+</html>

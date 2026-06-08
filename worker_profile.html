@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile — NeighborNet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --orange: #ff7a00;
+      --orange-light: #fff3e6;
+      --orange-hover: #e06a00;
+      --green: #2e7d32;
+      --text: #1e1e1e;
+      --muted: #888;
+      --bg: #f0ede8;
+      --white: #fff;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(0,0,0,0.09);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 32px; background: var(--white);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .navbar-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-icon {
+      width: 38px; height: 38px; background: var(--orange);
+      border-radius: 10px; display: flex; align-items: center;
+      justify-content: center; font-size: 18px;
+    }
+    .brand-text h2 { font-size: 15px; font-weight: 800; color: var(--text); line-height: 1; }
+    .brand-text p  { font-size: 10px; color: var(--muted); margin-top: 1px; }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .nav-link {
+      font-size: 13px; font-weight: 600; color: var(--muted);
+      text-decoration: none; padding: 7px 14px; border-radius: 20px;
+      transition: 0.2s; border: none; background: none; cursor: pointer; font-family: 'Poppins', sans-serif;
+    }
+    .nav-link:hover { background: var(--orange-light); color: var(--orange); }
+    .btn-logout {
+      font-size: 12px; font-weight: 700; padding: 7px 16px; border-radius: 20px;
+      border: none; cursor: pointer; background: #f0f0f0; color: #333;
+      font-family: 'Poppins', sans-serif; transition: 0.2s;
+    }
+    .btn-logout:hover { background: #ddd; }
+
+    /* MAIN */
+    .main { max-width: 680px; width: 94%; margin: 32px auto; display: flex; flex-direction: column; gap: 20px; }
+
+    /* PROFILE HEADER CARD */
+    .profile-header {
+      background: var(--white); border-radius: var(--radius);
+      padding: 28px; box-shadow: var(--shadow);
+      display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+    }
+    .avatar-wrap {
+      position: relative; cursor: pointer; flex-shrink: 0;
+    }
+    .avatar {
+      width: 88px; height: 88px; border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--orange);
+      background: #ffe5cc;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px; color: var(--orange); font-weight: 800;
+      overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .avatar-edit-badge {
+      position: absolute; bottom: 2px; right: 2px;
+      background: var(--orange); color: white;
+      width: 26px; height: 26px; border-radius: 50%;
+      font-size: 13px; display: flex; align-items: center; justify-content: center;
+      border: 2px solid white;
+    }
+    #photoInput { display: none; }
+    .profile-info { flex: 1; min-width: 180px; }
+    .profile-info h2 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .profile-info .role-badge {
+      display: inline-block; background: var(--orange-light); color: var(--orange);
+      font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 20px; margin-bottom: 8px;
+    }
+    .profile-info .meta { font-size: 12px; color: var(--muted); line-height: 1.8; }
+    .avail-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 20px;
+      margin-top: 6px;
+    }
+    .avail-Available    { background: #e8f5e9; color: #2e7d32; }
+    .avail-Busy         { background: #fff8e1; color: #f57f17; }
+    .avail-Emergency    { background: #ffebee; color: #c62828; }
+    .avail-Offline      { background: #f5f5f5; color: #757575; }
+
+    /* SECTION CARD */
+    .card {
+      background: var(--white); border-radius: var(--radius);
+      padding: 24px; box-shadow: var(--shadow);
+    }
+    .card h3 {
+      font-size: 15px; font-weight: 700; margin-bottom: 18px;
+      padding-bottom: 10px; border-bottom: 1.5px solid #f0f0f0;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* FORM FIELDS */
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: #444; margin-bottom: 6px; }
+    .field input, .field select {
+      width: 100%; padding: 10px 14px; border-radius: 10px;
+      border: 1.5px solid #e0e0e0; font-size: 13px;
+      font-family: 'Poppins', sans-serif; outline: none; transition: 0.2s;
+      background: #fafafa; color: var(--text);
+    }
+    .field input:focus, .field select:focus { border-color: var(--orange); background: white; }
+    .field input:disabled { background: #f5f5f5; color: #bbb; cursor: not-allowed; }
+
+    /* AVAILABILITY SELECTOR */
+    .avail-options {
+      display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px;
+    }
+    .avail-opt {
+      flex: 1; min-width: 120px; padding: 10px 14px; border-radius: 10px;
+      border: 2px solid #e8e8e8; background: #fafafa; cursor: pointer;
+      font-size: 12px; font-weight: 600; font-family: 'Poppins', sans-serif;
+      text-align: center; transition: 0.2s; color: var(--muted);
+    }
+    .avail-opt:hover { border-color: var(--orange); color: var(--orange); }
+    .avail-opt.selected-Available    { border-color: #2e7d32; background: #e8f5e9; color: #2e7d32; }
+    .avail-opt.selected-Busy         { border-color: #f57f17; background: #fff8e1; color: #f57f17; }
+    .avail-opt.selected-Emergency    { border-color: #c62828; background: #ffebee; color: #c62828; }
+    .avail-opt.selected-Offline      { border-color: #757575; background: #f5f5f5; color: #757575; }
+
+    /* SAVE BUTTON */
+    .save-btn {
+      width: 100%; padding: 12px; background: var(--orange); color: white;
+      border: none; border-radius: 10px; font-size: 14px; font-weight: 700;
+      font-family: 'Poppins', sans-serif; cursor: pointer; transition: 0.2s; margin-top: 4px;
+    }
+    .save-btn:hover { background: var(--orange-hover); transform: translateY(-1px); }
+    .save-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+
+    /* FEEDBACK */
+    .feedback {
+      border-radius: 10px; padding: 10px 14px; font-size: 12.5px;
+      font-weight: 600; display: none; margin-bottom: 12px;
+    }
+    .feedback.success { background: #e8f5e9; color: #2e7d32; display: block; }
+    .feedback.error   { background: #ffebee; color: #c62828; display: block; }
+
+    /* PHOTO PREVIEW */
+    .photo-preview-wrap { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .photo-preview {
+      width: 64px; height: 64px; border-radius: 12px; object-fit: cover;
+      border: 2px solid #e0e0e0; background: #f5f5f5;
+      display: flex; align-items: center; justify-content: center; font-size: 28px;
+      overflow: hidden; flex-shrink: 0;
+    }
+    .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-upload-btn {
+      padding: 9px 18px; background: var(--orange-light); color: var(--orange);
+      border: 1.5px solid var(--orange); border-radius: 10px;
+      font-size: 12px; font-weight: 700; font-family: 'Poppins', sans-serif;
+      cursor: pointer; transition: 0.2s;
+    }
+    .photo-upload-btn:hover { background: var(--orange); color: white; }
+    .photo-note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    /* NOT REGISTERED BANNER */
+    .not-registered {
+      background: #fff8e1; border: 1.5px solid #ffd54f; border-radius: var(--radius);
+      padding: 22px 24px; text-align: center;
+    }
+    .not-registered h3 { font-size: 16px; color: #e65100; margin-bottom: 8px; }
+    .not-registered p  { font-size: 13px; color: #555; margin-bottom: 16px; }
+    .not-registered a {
+      display: inline-block; background: var(--orange); color: white;
+      padding: 10px 24px; border-radius: 10px; text-decoration: none;
+      font-size: 13px; font-weight: 700; transition: 0.2s;
+    }
+    .not-registered a:hover { background: var(--orange-hover); }
+
+    /* LOADING */
+    .loading-card {
+      background: var(--white); border-radius: var(--radius);
+      padding: 40px; box-shadow: var(--shadow); text-align: center;
+      color: var(--muted); font-size: 14px;
+    }
+
+    footer {
+      text-align: center; padding: 16px; background: #e8e5e0;
+      font-size: 12px; color: #888; margin-top: auto;
+    }
+
+    @media (max-width: 600px) {
+      .profile-header { flex-direction: column; align-items: flex-start; }
+      .avail-options { flex-direction: column; }
+    }
+
+    /* ── FLOATING AVAILABILITY BUTTON ── */
+    #fabAvail {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 500;
+      display: none; /* shown after profile loads */
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    #fabAvailBtn {
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      font-size: 26px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.22);
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Poppins', sans-serif;
+      position: relative;
+    }
+    #fabAvailBtn:hover { transform: scale(1.10); box-shadow: 0 10px 32px rgba(0,0,0,0.28); }
+    #fabAvailBtn.fab-Available    { background: #2e7d32; }
+    #fabAvailBtn.fab-Busy         { background: #f57f17; }
+    #fabAvailBtn.fab-Emergency    { background: #c62828; }
+    #fabAvailBtn.fab-Offline      { background: #757575; }
+
+    /* ── Inline status edit (badge + pencil in header) ── */
+    .status-edit-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .status-edit-btn {
+      background: none;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 4px 7px;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+      color: #888;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .status-edit-btn:hover { border-color: var(--orange); background: #fff3e6; color: var(--orange); }
+    .status-popover {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      z-index: 500;
+      background: #fff;
+      border: 1.5px solid #e8e8e8;
+      border-radius: 14px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.14);
+      padding: 10px;
+      min-width: 220px;
+      animation: popIn 0.18s cubic-bezier(.34,1.56,.64,1);
+    }
+    .status-popover.open { display: block; }
+    @keyframes popIn {
+      from { opacity:0; transform: translateY(-6px) scale(0.97); }
+      to   { opacity:1; transform: translateY(0) scale(1); }
+    }
+    .status-popover-title {
+      font-size: 11px; font-weight: 700; color: #888;
+      text-transform: uppercase; letter-spacing: 0.5px;
+      margin-bottom: 8px; padding: 0 4px;
+    }
+    .sp-opt {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 9px 12px;
+      border: 1.5px solid #eee;
+      border-radius: 10px;
+      background: #fafafa;
+      cursor: pointer;
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      color: #333; margin-bottom: 6px;
+      transition: border-color 0.14s, background 0.14s;
+      text-align: left;
+    }
+    .sp-opt:last-child { margin-bottom: 0; }
+    .sp-opt:hover { border-color: var(--orange); background: #fff3e6; }
+    .sp-opt.sp-active-Available { border-color: #2e7d32; background: #e8f5e9; color: #2e7d32; }
+    .sp-opt.sp-active-Busy      { border-color: #f57f17; background: #fff8e1; color: #e65100; }
+    .sp-opt.sp-active-Emergency { border-color: #c62828; background: #ffebee; color: #c62828; }
+    .sp-opt.sp-active-Offline   { border-color: #757575; background: #f5f5f5; color: #616161; }
+    .sp-dot {
+      width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
+    }
+    .sp-desc { font-size: 10.5px; font-weight: 400; color: #999; display: block; margin-top: 1px; }
+    #fabLabel {
+      background: rgba(30,30,30,0.82);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* ── QUICK AVAILABILITY MODAL ── */
+    #quickAvailModal {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    #quickAvailModal.open { display: flex; }
+    .qam-box {
+      background: #fff;
+      border-radius: 20px;
+      padding: 30px 28px;
+      width: 360px;
+      max-width: 95vw;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      animation: popIn 0.22s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.85); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+    .qam-title {
+      font-size: 17px; font-weight: 800; color: #1a1a1a;
+      margin-bottom: 6px; text-align: center;
+    }
+    .qam-sub {
+      font-size: 12px; color: #888; text-align: center;
+      margin-bottom: 22px;
+    }
+    .qam-options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
+    .qam-opt {
+      padding: 16px 18px;
+      border-radius: 14px;
+      border: 2.5px solid #e8e8e8;
+      background: #fafafa;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px; font-weight: 700;
+      text-align: left;
+      transition: 0.18s;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .qam-opt .qam-desc { font-size: 11px; font-weight: 500; color: #999; display: block; margin-top: 2px; }
+    .qam-opt:hover { transform: translateX(4px); }
+    .qam-opt.qam-available { border-color: #2e7d32; background: #e8f5e9; color: #2e7d32; }
+    .qam-opt.qam-available .qam-desc { color: #4caf50; }
+    .qam-opt.qam-busy      { border-color: #f57f17; background: #fff8e1; color: #e65100; }
+    .qam-opt.qam-busy .qam-desc { color: #ffa726; }
+    .qam-opt.qam-emergency { border-color: #c62828; background: #ffebee; color: #c62828; }
+    .qam-opt.qam-emergency .qam-desc { color: #ef5350; }
+    .qam-opt.qam-offline   { border-color: #757575; background: #f5f5f5; color: #616161; }
+    .qam-opt.qam-offline .qam-desc { color: #9e9e9e; }
+    .qam-opt.qam-selected  { box-shadow: 0 0 0 3px currentColor; }
+    .qam-saving {
+      text-align: center; font-size: 13px; color: #888;
+      padding: 8px; display: none;
+    }
+    .qam-close {
+      width: 100%; padding: 11px; background: #f0f0f0; color: #555;
+      border: none; border-radius: 10px; font-size: 13px; font-weight: 600;
+      font-family: 'Poppins', sans-serif; cursor: pointer; transition: 0.2s;
+    }
+    .qam-close:hover { background: #e0e0e0; }
+
+    /* pulse ring on FAB */
+    #fabAvailBtn::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 3px solid currentColor;
+      opacity: 0;
+      animation: pulseRing 2.5s ease-out infinite;
+    }
+    @keyframes pulseRing {
+      0%   { inset: -2px; opacity: 0.6; }
+      100% { inset: -14px; opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+  <a class="navbar-brand" href="dashboard.html">
+    <div class="brand-icon">🏡</div>
+    <div class="brand-text">
+      <h2>NeighborNet</h2>
+      <p>Your local help, just a click away</p>
+    </div>
+  </a>
+  <div class="nav-right">
+    <a class="nav-link" href="dashboard.html">🏠 Dashboard</a>
+    <button class="btn-logout" onclick="doLogout()">Logout</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main" id="mainContent">
+  <div class="loading-card">⏳ Loading your profile…</div>
+</main>
+
+<!-- ── FLOATING AVAILABILITY BUTTON ── -->
+<div id="fabAvail">
+  <span id="fabLabel">Change Status</span>
+  <button id="fabAvailBtn" class="fab-Available" onclick="openQuickAvail()" title="Change availability">🟢</button>
+</div>
+
+<!-- ── QUICK AVAILABILITY MODAL ── -->
+<div id="quickAvailModal">
+  <div class="qam-box">
+    <div class="qam-title">🔄 Update Your Status</div>
+    <div class="qam-sub">Customers see this in real time</div>
+    <div class="qam-options">
+      <button class="qam-opt qam-available" data-val="Available" onclick="quickPickAvail(this)">
+        <span style="font-size:22px;">🟢</span>
+        <span>
+          Available
+          <span class="qam-desc">I'm ready to take new work</span>
+        </span>
+      </button>
+      <button class="qam-opt qam-busy" data-val="Busy" onclick="quickPickAvail(this)">
+        <span style="font-size:22px;">🟡</span>
+        <span>
+          Busy
+          <span class="qam-desc">Currently occupied with a job</span>
+        </span>
+      </button>
+      <button class="qam-opt qam-emergency" data-val="Emergency Only" onclick="quickPickAvail(this)">
+        <span style="font-size:22px;">🔴</span>
+        <span>
+          Emergency Only
+          <span class="qam-desc">Urgent calls only, no regular work</span>
+        </span>
+      </button>
+      <button class="qam-opt qam-offline" data-val="Offline" onclick="quickPickAvail(this)">
+        <span style="font-size:22px;">⚫</span>
+        <span>
+          Offline
+          <span class="qam-desc">Not accepting any work right now</span>
+        </span>
+      </button>
+    </div>
+    <div class="qam-saving" id="qamSaving">⏳ Saving your status…</div>
+    <button class="qam-close" onclick="closeQuickAvail()">✖ Cancel</button>
+  </div>
+</div>
+
+<footer>© 2026 NeighborNet | Smart Local Service Platform</footer>
+
+<script>
+// ── LOGOUT ─────────────────────────────────────────────────────
+async function doLogout() {
+  await fetch('auth.php?action=logout');
+  sessionStorage.clear();
+  window.location.href = 'index.html';
+}
+
+// ── SELECTED AVAILABILITY ──────────────────────────────────────
+let selectedAvailability = 'Available';
+let pendingPhotoBase64   = null;
+let workerData           = null;
+
+// ── FAB HELPERS ────────────────────────────────────────────────
+function updateFab(avail) {
+  const fab = document.getElementById('fabAvailBtn');
+  const lbl = document.getElementById('fabLabel');
+  if (!fab) return;
+  const key = avail === 'Emergency Only' ? 'Emergency' : avail;
+  fab.className = 'fab-' + key;
+  fab.textContent = avail === 'Available' ? '🟢' : avail === 'Busy' ? '🟡' : avail === 'Offline' ? '⚫' : '🔴';
+  lbl.textContent = avail;
+  document.getElementById('fabAvail').style.display = 'flex';
+}
+
+// ── Inline status popover (header edit button) ──────────────────
+function toggleStatusPopover(e) {
+  e.stopPropagation();
+  const pop = document.getElementById('statusPopover');
+  pop.classList.toggle('open');
+}
+document.addEventListener('click', function(e) {
+  const pop = document.getElementById('statusPopover');
+  if (pop && !pop.contains(e.target) && e.target.id !== 'statusEditBtn') {
+    pop.classList.remove('open');
+  }
+});
+async function quickStatusPick(val) {
+  const pop = document.getElementById('statusPopover');
+  pop.classList.remove('open');
+
+  selectedAvailability = val;
+
+  // Update header badge
+  const avKey = val === 'Emergency Only' ? 'Emergency' : val;
+  const badge = document.getElementById('dispAvail');
+  if (badge) {
+    badge.className = `avail-badge avail-${avKey}`;
+    const emoji = val === 'Available' ? '🟢' : val === 'Busy' ? '🟡' : val === 'Offline' ? '⚫' : '🔴';
+    badge.textContent = emoji + ' ' + val;
+  }
+
+  // Update popover button highlights
+  document.querySelectorAll('.sp-opt').forEach(b => {
+    b.className = 'sp-opt';
+  });
+  const keyMap = { 'Available': 'Available', 'Busy': 'Busy', 'Emergency Only': 'Emergency', 'Offline': 'Offline' };
+  const activeBtn = document.querySelector(`.sp-opt[onclick="quickStatusPick('${val}')"]`);
+  if (activeBtn) activeBtn.classList.add('sp-active-' + keyMap[val]);
+
+  // Sync availability card buttons
+  document.querySelectorAll('.avail-opt').forEach(b => {
+    b.className = 'avail-opt';
+  });
+  const cardBtn = document.querySelector(`.avail-opt[data-val="${val}"]`);
+  if (cardBtn) cardBtn.classList.add('selected-' + avKey);
+
+  // Update FAB
+  updateFab(val);
+
+  // Auto-save
+  try {
+    const res = await fetch('api.php?action=update_worker', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ availability: val })
+    });
+    const data = await res.json();
+    if (data.success) {
+      const fb = document.getElementById('availFeedback');
+      if (fb) {
+        const emoji = val === 'Available' ? '🟢' : val === 'Busy' ? '🟡' : val === 'Offline' ? '⚫' : '🔴';
+        fb.className = 'feedback ok';
+        fb.textContent = `${emoji} Status updated to ${val}.`;
+        setTimeout(() => { fb.className = 'feedback'; }, 3500);
+      }
+    }
+  } catch(e) { /* silent */ }
+}
+
+function openQuickAvail() {
+  const modal = document.getElementById('quickAvailModal');
+  modal.classList.add('open');
+  // Highlight current
+  document.querySelectorAll('.qam-opt').forEach(b => {
+    b.classList.toggle('qam-selected', b.dataset.val === selectedAvailability);
+  });
+}
+
+function closeQuickAvail() {
+  document.getElementById('quickAvailModal').classList.remove('open');
+  document.getElementById('qamSaving').style.display = 'none';
+}
+
+async function quickPickAvail(btn) {
+  const val = btn.dataset.val;
+  // Highlight selection
+  document.querySelectorAll('.qam-opt').forEach(b => b.classList.remove('qam-selected'));
+  btn.classList.add('qam-selected');
+
+  const saving = document.getElementById('qamSaving');
+  saving.style.display = 'block';
+
+  try {
+    const res  = await fetch('api.php?action=update_worker', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ availability: val })
+    });
+    const data = await res.json();
+    if (data.success) {
+      selectedAvailability = val;
+      // Update FAB
+      updateFab(val);
+      // Update profile header badge
+      const badge = document.getElementById('dispAvail');
+      const avKey = val === 'Emergency Only' ? 'Emergency' : val;
+      if (badge) {
+        badge.className = `avail-badge avail-${avKey}`;
+        badge.textContent = (val==='Available'?'🟢':val==='Busy'?'🟡':val==='Offline'?'⚫':'🔴') + ' ' + val;
+      }
+      // Update the availability card buttons too
+      document.querySelectorAll('.avail-opt').forEach(b => {
+        b.className = 'avail-opt';
+        if (b.dataset.val === val) b.classList.add('selected-' + avKey);
+      });
+      // Update feedback in card
+      const fb = document.getElementById('availFeedback');
+      if (fb) { fb.className = 'feedback success'; fb.textContent = '✅ Status updated to: ' + val; }
+      setTimeout(closeQuickAvail, 700);
+    } else {
+      saving.textContent = '❌ ' + (data.message || 'Update failed');
+    }
+  } catch(e) {
+    saving.textContent = '❌ Connection error.';
+  }
+}
+
+// Close modal on backdrop click
+document.getElementById('quickAvailModal').addEventListener('click', function(e) {
+  if (e.target === this) closeQuickAvail();
+});
+
+// ── RENDER PROFILE ─────────────────────────────────────────────
+function renderProfile(w) {
+  workerData = w;
+  selectedAvailability = w.availability || 'Available';
+  const avKey = selectedAvailability === 'Emergency Only' ? 'Emergency' : selectedAvailability;
+
+  const avatarContent = w.photo
+    ? `<img src="${w.photo}" alt="photo">`
+    : w.name.charAt(0).toUpperCase();
+
+  document.getElementById('mainContent').innerHTML = `
+
+    <!-- PROFILE HEADER -->
+    <div class="profile-header">
+      <div class="avatar-wrap" onclick="document.getElementById('photoInput').click()" title="Click to change photo">
+        <div class="avatar" id="avatarDisp">${avatarContent}</div>
+        <div class="avatar-edit-badge">✏️</div>
+        <input type="file" id="photoInput" accept="image/*">
+      </div>
+      <div class="profile-info">
+        <h2 id="dispName">${escHtml(w.name)}</h2>
+        <span class="role-badge">👷 Worker</span>
+        <div class="meta">
+          📞 <span id="dispPhone">${escHtml(w.phone)}</span><br>
+          📂 ${(w.category||'').split(',').map(c=>c.trim()).filter(Boolean).map(c=>`<span style="background:#fff3e6;color:#d35400;font-size:11px;padding:2px 8px;border-radius:12px;font-weight:600;border:1px solid #ffe0b2;">${c}</span>`).join(' ')}<br>
+          ${(w.cookType||'').split(',').map(c=>c.trim()).filter(Boolean).length > 0 ? '<span style=\'font-size:11px;color:#888;\'>🍳 ' + (w.cookType||'').split(',').map(c=>c.trim()).filter(Boolean).join(', ') + '</span><br>' : ''}
+          📍 ${escHtml(w.area)}<br>
+          🕐 ${w.experience} yr${w.experience !== 1 ? 's' : ''} experience
+        </div>
+        <div class="status-edit-wrap">
+          <span class="avail-badge avail-${avKey}" id="dispAvail">
+            ${selectedAvailability === 'Available' ? '🟢' : selectedAvailability === 'Busy' ? '🟡' : selectedAvailability === 'Offline' ? '⚫' : '🔴'}
+            ${escHtml(selectedAvailability)}
+          </span>
+          <button class="status-edit-btn" id="statusEditBtn" onclick="toggleStatusPopover(event)" title="Change status">✏️</button>
+          <div class="status-popover" id="statusPopover">
+            <div class="status-popover-title">Update your status</div>
+            <button class="sp-opt ${selectedAvailability==='Available'?'sp-active-Available':''}" onclick="quickStatusPick('Available')">
+              <span class="sp-dot" style="background:#4caf50;box-shadow:0 0 0 0 rgba(76,175,80,0.4);animation:${selectedAvailability==='Available'?'pulseGreen 1.8s infinite':'none'};"></span>
+              <span>Available<span class="sp-desc">Ready for new jobs</span></span>
+            </button>
+            <button class="sp-opt ${selectedAvailability==='Busy'?'sp-active-Busy':''}" onclick="quickStatusPick('Busy')">
+              <span class="sp-dot" style="background:#ff9800;"></span>
+              <span>Busy<span class="sp-desc">Currently occupied</span></span>
+            </button>
+            <button class="sp-opt ${selectedAvailability==='Emergency Only'?'sp-active-Emergency':''}" onclick="quickStatusPick('Emergency Only')">
+              <span class="sp-dot" style="background:#f44336;"></span>
+              <span>Emergency Only<span class="sp-desc">Urgent calls only</span></span>
+            </button>
+            <button class="sp-opt ${selectedAvailability==='Offline'?'sp-active-Offline':''}" onclick="quickStatusPick('Offline')">
+              <span class="sp-dot" style="background:#9e9e9e;"></span>
+              <span>Offline<span class="sp-desc">Not accepting work</span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AVAILABILITY CARD -->
+    <div class="card">
+      <h3>🔄 Update Availability Status</h3>
+      <p style="font-size:12px;color:#888;margin-bottom:14px;">Customers only see workers marked as <strong style="color:#2e7d32;">Available</strong>. Update when you start or finish a job.</p>
+      <div class="feedback" id="availFeedback"></div>
+      <div class="avail-options">
+        <button class="avail-opt ${selectedAvailability==='Available'?'selected-Available':''}"
+          data-val="Available" onclick="quickStatusPick('Available')">🟢 Available<br><span style="font-size:10px;font-weight:400;">Ready for new jobs</span></button>
+        <button class="avail-opt ${selectedAvailability==='Busy'?'selected-Busy':''}"
+          data-val="Busy" onclick="quickStatusPick('Busy')">🟡 Busy<br><span style="font-size:10px;font-weight:400;">Currently occupied</span></button>
+        <button class="avail-opt ${selectedAvailability==='Emergency Only'?'selected-Emergency':''}"
+          data-val="Emergency Only" onclick="quickStatusPick('Emergency Only')">🔴 Emergency Only<br><span style="font-size:10px;font-weight:400;">Urgent calls only</span></button>
+        <button class="avail-opt ${selectedAvailability==='Offline'?'selected-Offline':''}"
+          data-val="Offline" onclick="quickStatusPick('Offline')">⚫ Offline<br><span style="font-size:10px;font-weight:400;">Not accepting work</span></button>
+      </div>
+      <button class="save-btn" style="margin-top:16px;" onclick="saveAvailability()">💾 Save Availability</button>
+      <button class="save-btn" style="margin-top:16px;" onclick="saveAvailability()">💾 Save Availability</button>
+    </div>
+
+    <!-- PHONE CARD -->
+    <div class="card">
+      <h3>📞 Update Phone Number</h3>
+      <div class="feedback" id="phoneFeedback"></div>
+      <div class="field">
+        <label>New Phone Number</label>
+        <input type="tel" id="newPhone" placeholder="10-digit number" maxlength="10" value="${escHtml(w.phone)}">
+      </div>
+      <button class="save-btn" onclick="savePhone()">💾 Save Phone Number</button>
+    </div>
+
+    <!-- PHOTO CARD -->
+    <div class="card">
+      <h3>📷 Update Profile Photo</h3>
+      <div class="feedback" id="photoFeedback"></div>
+      <div class="photo-preview-wrap">
+        <div class="photo-preview" id="photoPreview">
+          ${w.photo ? `<img src="${w.photo}" alt="photo">` : '🖼️'}
+        </div>
+        <div>
+          <button class="photo-upload-btn" onclick="document.getElementById('photoInput2').click()">📁 Choose Photo</button>
+          <p class="photo-note">JPG, PNG or WEBP · Max 2MB</p>
+        </div>
+      </div>
+      <input type="file" id="photoInput2" accept="image/*" style="display:none;">
+      <div class="field" id="photoSelectedName" style="font-size:12px;color:#888;"></div>
+      <button class="save-btn" id="photoSaveBtn" onclick="savePhoto()" disabled>💾 Upload Photo</button>
+    </div>
+
+  `;
+
+  // Wire up photo input in header avatar
+  document.getElementById('photoInput').addEventListener('change', handlePhotoSelect);
+  document.getElementById('photoInput2').addEventListener('change', handlePhotoSelect);
+
+  // Show FAB with current availability
+  updateFab(selectedAvailability);
+}
+
+// ── RENDER NOT REGISTERED ──────────────────────────────────────
+function renderNotRegistered() {
+  document.getElementById('mainContent').innerHTML = `
+    <div class="not-registered">
+      <h3>⚠️ No Worker Profile Found</h3>
+      <p>You are logged in as a worker, but haven't registered your worker profile yet.<br>Please complete your registration first.</p>
+      <a href="register.html">👷 Register as Worker</a>
+    </div>
+  `;
+}
+
+// ── PHOTO HANDLER ──────────────────────────────────────────────
+function handlePhotoSelect(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { alert('Photo must be under 2MB.'); return; }
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    pendingPhotoBase64 = ev.target.result;
+    // Update previews
+    const prev = document.getElementById('photoPreview');
+    const avDisp = document.getElementById('avatarDisp');
+    if (prev) prev.innerHTML = `<img src="${pendingPhotoBase64}" alt="preview">`;
+    if (avDisp) avDisp.innerHTML = `<img src="${pendingPhotoBase64}" alt="preview">`;
+    const nameEl = document.getElementById('photoSelectedName');
+    if (nameEl) nameEl.textContent = '📎 ' + file.name;
+    const saveBtn = document.getElementById('photoSaveBtn');
+    if (saveBtn) saveBtn.disabled = false;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── SAVE AVAILABILITY ──────────────────────────────────────────
+async function saveAvailability() {
+  const fb  = document.getElementById('availFeedback');
+  fb.className = 'feedback';
+  try {
+    const res  = await fetch('api.php?action=update_worker', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ availability: selectedAvailability })
+    });
+    const data = await res.json();
+    if (data.success) {
+      fb.className = 'feedback success';
+      fb.textContent = '✅ Availability updated to: ' + selectedAvailability;
+      // Update header badge
+      const badge = document.getElementById('dispAvail');
+      const avKey = selectedAvailability === 'Emergency Only' ? 'Emergency' : selectedAvailability;
+      if (badge) {
+        badge.className = `avail-badge avail-${avKey}`;
+        badge.textContent = (selectedAvailability === 'Available' ? '🟢' : selectedAvailability === 'Busy' ? '🟡' : selectedAvailability === 'Offline' ? '⚫' : '🔴') + ' ' + selectedAvailability;
+      }
+      // Sync popover highlights
+      document.querySelectorAll('.sp-opt').forEach(b => { b.className = 'sp-opt'; });
+      const keyMap2 = { 'Available': 'Available', 'Busy': 'Busy', 'Emergency Only': 'Emergency', 'Offline': 'Offline' };
+      const spBtn = document.querySelector(`.sp-opt[onclick="quickStatusPick('${selectedAvailability}')"]`);
+      if (spBtn) spBtn.classList.add('sp-active-' + keyMap2[selectedAvailability]);
+      // Update FAB
+      updateFab(selectedAvailability);
+    } else {
+      fb.className = 'feedback error'; fb.textContent = '❌ ' + data.message;
+    }
+  } catch(e) {
+    fb.className = 'feedback error'; fb.textContent = '❌ Connection error.';
+  }
+}
+
+// ── SAVE PHONE ─────────────────────────────────────────────────
+async function savePhone() {
+  const phone = document.getElementById('newPhone').value.trim();
+  const fb    = document.getElementById('phoneFeedback');
+  fb.className = 'feedback';
+  if (!/^[0-9]{10}$/.test(phone)) {
+    fb.className = 'feedback error'; fb.textContent = '❌ Enter a valid 10-digit phone number.'; return;
+  }
+  try {
+    const res  = await fetch('api.php?action=update_worker', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ phone })
+    });
+    const data = await res.json();
+    if (data.success) {
+      fb.className = 'feedback success'; fb.textContent = '✅ Phone number updated!';
+      const dispPhone = document.getElementById('dispPhone');
+      if (dispPhone) dispPhone.textContent = phone;
+    } else {
+      fb.className = 'feedback error'; fb.textContent = '❌ ' + data.message;
+    }
+  } catch(e) {
+    fb.className = 'feedback error'; fb.textContent = '❌ Connection error.';
+  }
+}
+
+// ── SAVE PHOTO ─────────────────────────────────────────────────
+async function savePhoto() {
+  if (!pendingPhotoBase64) return;
+  const fb  = document.getElementById('photoFeedback');
+  const btn = document.getElementById('photoSaveBtn');
+  fb.className = 'feedback';
+  btn.disabled = true; btn.textContent = '⏳ Uploading…';
+  try {
+    const res  = await fetch('api.php?action=update_worker', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ photo: pendingPhotoBase64 })
+    });
+    const data = await res.json();
+    if (data.success) {
+      fb.className = 'feedback success'; fb.textContent = '✅ Photo uploaded successfully!';
+      pendingPhotoBase64 = null;
+    } else {
+      fb.className = 'feedback error'; fb.textContent = '❌ ' + data.message;
+    }
+  } catch(e) {
+    fb.className = 'feedback error'; fb.textContent = '❌ Connection error.';
+  } finally {
+    btn.disabled = false; btn.textContent = '💾 Upload Photo';
+  }
+}
+
+// ── HELPER ─────────────────────────────────────────────────────
+function escHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── INIT ───────────────────────────────────────────────────────
+async function init() {
+
+  // ── After registration, go directly to dashboard (skip this page) ──
+  const justRegistered = sessionStorage.getItem('registeredWorker');
+  if (justRegistered) {
+    sessionStorage.removeItem('registeredWorker'); // clear so it doesn't loop
+    window.location.href = 'dashboard.html';
+    return;
+  }
+
+  // ── 1. Try PHP session ──────────────────────────────────────
+  let isLoggedIn = false;
+  let userRole   = null;
+  try {
+    const sRes  = await fetch('auth.php?action=session');
+    const sData = await sRes.json();
+    isLoggedIn  = sData.logged_in;
+    userRole    = sData.user?.role || null;
+  } catch(e) { /* PHP unavailable */ }
+
+  // ── 2. Not logged in → back to index ───────────────────────
+  if (!isLoggedIn) {
+    window.location.href = 'index.html';
+    return;
+  }
+
+  if (userRole && userRole !== 'worker') {
+    document.getElementById('mainContent').innerHTML = `
+      <div class="loading-card">⛔ This page is only for workers.<br><br>
+        <a href="dashboard.html" style="color:var(--orange);font-weight:700;">← Back to Dashboard</a>
+      </div>`;
+    return;
+  }
+
+  // ── 3. Auto-set availability to Available on page load ─────
+  try {
+    await fetch('api.php?action=auto_set_available', { method: 'POST' });
+  } catch(e) { /* silent */ }
+
+  // ── 4. Fetch profile from server ────────────────────────────
+  try {
+    const res  = await fetch('api.php?action=my_profile');
+    const data = await res.json();
+    if (data.success) {
+      renderProfile(data.worker);
+      return;
+    }
+    // Worker account exists but no profile registered yet
+    renderNotRegistered();
+  } catch(e) {
+    document.getElementById('mainContent').innerHTML =
+      '<div class="loading-card">⚠️ Could not load profile. Check your connection.</div>';
+  }
+}
+
+window.addEventListener('load', init);
+</script>
+</body>
+</html>

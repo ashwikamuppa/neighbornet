@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Worker Registration - NeighborNet</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ══════════════════════════════════════════
+       AADHAAR VERIFICATION STEP STYLES
+    ══════════════════════════════════════════ */
+    #aadhaarStep {
+      width: 500px;
+      max-width: 95vw;
+      margin: 40px auto;
+      background: rgba(255,255,255,0.90);
+      backdrop-filter: blur(16px);
+      border-radius: 20px;
+      box-shadow: 0 8px 48px rgba(200,100,30,0.15), 0 1px 0 rgba(255,255,255,0.8) inset;
+      border: 1.5px solid rgba(255,200,150,0.35);
+      overflow: hidden;
+    }
+
+    .av-header {
+      background: linear-gradient(135deg, #ff7a00 0%, #e65100 100%);
+      padding: 28px 32px 22px;
+      text-align: center;
+      position: relative;
+    }
+    .av-header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 20px;
+      background: rgba(255,255,255,0.90);
+      border-radius: 20px 20px 0 0;
+    }
+    .av-header .av-icon {
+      font-size: 42px;
+      display: block;
+      margin-bottom: 8px;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.25));
+    }
+    .av-header h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: white;
+      letter-spacing: -0.3px;
+    }
+    .av-header p {
+      margin: 6px 0 0;
+      font-size: 12.5px;
+      color: rgba(255,255,255,0.82);
+    }
+    .av-close-btn {
+      position: absolute;
+      top: 14px; right: 16px;
+      width: 32px; height: 32px;
+      background: rgba(255,255,255,0.20);
+      border: 1.5px solid rgba(255,255,255,0.35);
+      border-radius: 50%;
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+      line-height: 1;
+      z-index: 10;
+    }
+    .av-close-btn:hover {
+      background: rgba(255,255,255,0.35);
+      transform: scale(1.1);
+    }
+
+    .av-body { padding: 26px 32px 30px; }
+
+    /* Progress steps */
+    .av-steps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 28px;
+    }
+    .av-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .av-step-circle {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: #f0f0f0;
+      border: 2.5px solid #ddd;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 800;
+      color: #bbb;
+      transition: all 0.3s;
+    }
+    .av-step.active .av-step-circle {
+      background: #fff3e6; border-color: #ff7a00; color: #ff7a00;
+      box-shadow: 0 0 0 4px rgba(255,122,0,0.12);
+    }
+    .av-step.done .av-step-circle {
+      background: #e8f5e9; border-color: #2e7d32; color: #2e7d32;
+    }
+    .av-step-label {
+      font-size: 10px; font-weight: 600;
+      color: #bbb; letter-spacing: 0.3px;
+    }
+    .av-step.active .av-step-label { color: #ff7a00; }
+    .av-step.done  .av-step-label  { color: #2e7d32; }
+    .av-step-line {
+      flex: 1; height: 2.5px;
+      background: #eee;
+      margin: 0 6px;
+      margin-bottom: 18px;
+      border-radius: 2px;
+      transition: background 0.3s;
+    }
+    .av-step-line.done { background: #a5d6a7; }
+
+    /* Input label */
+    .av-label {
+      display: block;
+      font-size: 12px; font-weight: 700;
+      color: #555; margin-bottom: 7px;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+
+    /* Aadhaar number input with digit groups */
+    .aadhaar-input-wrap {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .aadhaar-seg {
+      flex: 1;
+      text-align: center;
+      padding: 12px 8px;
+      border-radius: 10px;
+      border: 2px solid #e0e0e0;
+      font-size: 18px;
+      font-weight: 700;
+      font-family: 'Courier New', monospace;
+      letter-spacing: 4px;
+      color: #1a1a1a;
+      background: #fafafa;
+      transition: all 0.2s;
+      width: 0;
+    }
+    .aadhaar-seg:focus {
+      outline: none;
+      border-color: #ff7a00;
+      background: #fff8f0;
+      box-shadow: 0 0 0 3px rgba(255,122,0,0.12);
+    }
+    .aadhaar-seg.filled { border-color: #4caf50; background: #f1f8f4; }
+
+    /* Upload area */
+    .av-upload-area {
+      border: 2.5px dashed #e0c8aa;
+      border-radius: 14px;
+      padding: 28px 20px;
+      text-align: center;
+      background: linear-gradient(135deg, #fffaf5 0%, #fff8f0 100%);
+      cursor: pointer;
+      transition: all 0.25s;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .av-upload-area:hover {
+      border-color: #ff7a00;
+      background: linear-gradient(135deg, #fff3e0 0%, #fff8f0 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(255,122,0,0.10);
+    }
+    .av-upload-area.has-file {
+      border-color: #4caf50;
+      background: linear-gradient(135deg, #f1f8f4 0%, #e8f5e9 100%);
+      border-style: solid;
+    }
+    .av-upload-icon { font-size: 36px; margin-bottom: 8px; }
+    .av-upload-title { font-size: 14px; font-weight: 700; color: #333; margin-bottom: 4px; }
+    .av-upload-hint  { font-size: 11.5px; color: #999; }
+    .av-upload-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+
+    /* Preview */
+    #aadhaarPreview {
+      display: none;
+      position: relative;
+      margin-bottom: 20px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+      border: 2px solid #e0e0e0;
+    }
+    #aadhaarPreview img {
+      width: 100%; max-height: 200px;
+      object-fit: cover; display: block;
+    }
+    #aadhaarPreview .preview-remove {
+      position: absolute; top: 8px; right: 8px;
+      background: rgba(0,0,0,0.55);
+      color: white; border: none;
+      border-radius: 50%; width: 28px; height: 28px;
+      cursor: pointer; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #aadhaarPreview .preview-badge {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(0deg, rgba(0,0,0,0.65) 0%, transparent 100%);
+      color: white; font-size: 11px; font-weight: 600;
+      padding: 20px 12px 8px;
+    }
+
+    /* Verify button */
+    .av-verify-btn {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, #ff7a00 0%, #e65100 100%);
+      color: white; border: none; border-radius: 12px;
+      font-size: 15px; font-weight: 800;
+      cursor: pointer; font-family: 'Poppins', inherit;
+      transition: all 0.2s;
+      box-shadow: 0 4px 16px rgba(255,122,0,0.30);
+      letter-spacing: 0.3px;
+    }
+    .av-verify-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(255,122,0,0.35);
+    }
+    .av-verify-btn:disabled {
+      background: linear-gradient(135deg, #bbb 0%, #999 100%);
+      cursor: not-allowed; transform: none;
+      box-shadow: none;
+    }
+
+    /* Status message */
+    .av-status {
+      margin-top: 14px;
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 13px; font-weight: 600;
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.5;
+    }
+    .av-status.error {
+      background: #ffebee; color: #c62828;
+      border: 1.5px solid #ffcdd2; display: flex;
+    }
+    .av-status.success {
+      background: #e8f5e9; color: #2e7d32;
+      border: 1.5px solid #c8e6c9; display: flex;
+    }
+    .av-status.loading {
+      background: #fff8e1; color: #e65100;
+      border: 1.5px solid #ffe0b2; display: flex;
+    }
+
+    /* Tips */
+    .av-tips {
+      margin-top: 20px;
+      padding: 14px 16px;
+      background: rgba(255,122,0,0.05);
+      border-radius: 10px;
+      border: 1px solid rgba(255,122,0,0.15);
+    }
+    .av-tips h4 {
+      font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.8px; color: #ff7a00;
+      margin: 0 0 8px; font-weight: 700;
+    }
+    .av-tips ul {
+      margin: 0; padding-left: 16px;
+      font-size: 11.5px; color: #777;
+      line-height: 1.8;
+    }
+
+    /* Security badge */
+    .av-security {
+      display: flex; align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      font-size: 11px; color: #aaa;
+      justify-content: center;
+    }
+    .av-security span { font-size: 14px; }
+
+    /* Verified banner inside form */
+    #verifiedBanner {
+      display: none;
+      background: linear-gradient(135deg, #e8f5e9 0%, #f1f8f4 100%);
+      border: 1.5px solid #a5d6a7;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      align-items: center;
+      gap: 12px;
+    }
+    #verifiedBanner .vb-icon { font-size: 28px; }
+    #verifiedBanner .vb-text { flex: 1; }
+    #verifiedBanner .vb-text strong {
+      display: block; font-size: 14px; color: #2e7d32;
+    }
+    #verifiedBanner .vb-text span { font-size: 12px; color: #666; }
+    #verifiedBanner .vb-num {
+      font-size: 11px; color: #4caf50; font-weight: 700;
+      font-family: monospace; letter-spacing: 1px;
+    }
+
+    /* Loading spinner */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .av-spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2.5px solid rgba(230,81,0,0.25);
+      border-top-color: #e65100;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    /* Pulse animation on success */
+    @keyframes successPulse {
+      0% { box-shadow: 0 0 0 0 rgba(76,175,80,0.4); }
+      70% { box-shadow: 0 0 0 12px rgba(76,175,80,0); }
+      100% { box-shadow: 0 0 0 0 rgba(76,175,80,0); }
+    }
+    .av-status.success { animation: successPulse 1s ease-out; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     STEP 1: AADHAAR VERIFICATION
+══════════════════════════════════════════════ -->
+<div id="aadhaarStep">
+  <div class="av-header">
+    <button class="av-close-btn" onclick="history.back()" title="Close">✕</button>
+    <span class="av-icon">🪪</span>
+    <h2>Identity Verification Required</h2>
+    <p>Verify your Aadhaar to register as a worker on NeighborNet</p>
+  </div>
+
+  <div class="av-body">
+
+    <!-- Progress -->
+    <div class="av-steps">
+      <div class="av-step active" id="stepIndicator1">
+        <div class="av-step-circle">1</div>
+        <div class="av-step-label">VERIFY</div>
+      </div>
+      <div class="av-step-line" id="stepLine"></div>
+      <div class="av-step" id="stepIndicator2">
+        <div class="av-step-circle">2</div>
+        <div class="av-step-label">REGISTER</div>
+      </div>
+      <div class="av-step-line"></div>
+      <div class="av-step" id="stepIndicator3">
+        <div class="av-step-circle">3</div>
+        <div class="av-step-label">ACTIVATE</div>
+      </div>
+    </div>
+
+    <!-- Aadhaar Number -->
+    <label class="av-label">Enter Your Aadhaar Number</label>
+    <div class="aadhaar-input-wrap">
+      <input class="aadhaar-seg" id="seg1" maxlength="4" placeholder="XXXX" inputmode="numeric" pattern="[0-9]*">
+      <input class="aadhaar-seg" id="seg2" maxlength="4" placeholder="XXXX" inputmode="numeric" pattern="[0-9]*">
+      <input class="aadhaar-seg" id="seg3" maxlength="4" placeholder="XXXX" inputmode="numeric" pattern="[0-9]*">
+    </div>
+
+    <!-- Upload Area -->
+    <label class="av-label">Upload Aadhaar Card Photo</label>
+    <div class="av-upload-area" id="uploadArea">
+      <input type="file" id="aadhaarFile" accept="image/jpeg,image/jpg,image/png,image/webp"
+             class="av-upload-input" onchange="handleFileSelect(this)">
+      <div class="av-upload-icon">📤</div>
+      <div class="av-upload-title">Click or drag to upload Aadhaar</div>
+      <div class="av-upload-hint">JPG, PNG or WebP · Max 3MB · Front side of card</div>
+    </div>
+
+    <!-- Preview -->
+    <div id="aadhaarPreview">
+      <img id="previewImg" src="" alt="Aadhaar preview">
+      <button class="preview-remove" onclick="removeFile()" title="Remove">✕</button>
+      <div class="preview-badge" id="previewBadge">📄 Aadhaar Card</div>
+    </div>
+
+    <!-- Verify Button -->
+    <button class="av-verify-btn" id="verifyBtn" onclick="verifyAadhaar()" disabled>
+      Verify Aadhaar Identity →
+    </button>
+
+    <!-- Status -->
+    <div class="av-status" id="avStatus"></div>
+
+    <!-- Tips -->
+    <div class="av-tips">
+      <h4>📋 Upload Tips</h4>
+      <ul>
+        <li>Use the <strong>front side</strong> of your Aadhaar card</li>
+        <li>Ensure the <strong>12-digit number is clearly visible</strong></li>
+        <li>Good lighting — avoid glare or shadows</li>
+        <li>Your data is encrypted and used only for verification</li>
+      </ul>
+    </div>
+
+    <!-- Security -->
+    <div class="av-security">
+      <span>🔒</span>
+      Secured by UIDAI-format validation · Data not stored publicly
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════
+     STEP 2: WORKER REGISTRATION FORM
+     (hidden until Aadhaar is verified)
+══════════════════════════════════════════════ -->
+<div class="form-box" id="workerFormBox" style="display:none;">
+  <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+    <button onclick="document.getElementById('workerFormBox').style.display='none'; document.getElementById('aadhaarStep').style.display='block'; window.scrollTo({top:0,behavior:'smooth'});"
+      style="background:none; border:none; cursor:pointer; font-size:20px; color:#d35400; padding:4px 8px; border-radius:8px; line-height:1; transition:0.2s;"
+      onmouseover="this.style.background='#fff3e6'" onmouseout="this.style.background='none'"
+      title="Back to Aadhaar Verification">←</button>
+    <h2 id="formTitle" style="margin:0;">👷 Worker Registration Form</h2>
+  </div>
+
+  <!-- Verified banner at top of form -->
+  <div id="verifiedBanner">
+    <div class="vb-icon">✅</div>
+    <div class="vb-text">
+      <strong>Aadhaar Verified</strong>
+      <span id="verifiedName"></span>
+    </div>
+    <div class="vb-num" id="verifiedNum"></div>
+  </div>
+
+  <form id="workerForm">
+
+    <!-- Hidden aadhaar field to pass along to backend -->
+    <input type="hidden" id="verifiedAadhaarNum" name="aadhaar_number">
+
+    <label id="nameLabel">Full Name</label>
+    <input id="wname" placeholder="Enter Full Name" required>
+
+    <label id="phoneLabel">Phone Number</label>
+    <input id="wphone" type="tel" placeholder="Enter Phone Number" required>
+
+    <label id="genderLabel">Gender</label>
+    <div class="radio-group">
+      <label><input type="radio" name="gender" value="Male"> Male</label>
+      <label><input type="radio" name="gender" value="Female"> Female</label>
+      <label><input type="radio" name="gender" value="Other"> Other</label>
+    </div>
+
+    <label id="professionLabel">Profession</label>
+    <select id="category" required onchange="toggleCookType(this.value)">
+      <option value="">Select Profession</option>
+      <option value="Electrician">⚡ Electrician</option>
+      <option value="Plumber">🚰 Plumber</option>
+      <option value="Sanitation Staff">🧹 Sanitation Staff</option>
+      <option value="Cook">🍳 Cook</option>
+      <option value="Painter">🎨 Painter</option>
+      <option value="Domestic Worker">🏠 Domestic Worker</option>
+      <option value="Carpenter">🪚 Carpenter</option>
+      <option value="Mason">🧱 Mason</option>
+    </select>
+
+    <div id="cookType" style="display:none; margin-top:14px; margin-bottom:4px;">
+      <div style="background:#fff; border:1.5px solid #d0d0d0; border-radius:12px; padding:14px 18px;">
+        <div style="font-size:11px; font-weight:700; color:#666; margin-bottom:12px; text-transform:uppercase; letter-spacing:0.6px;">🍽️ Cooking Preference</div>
+        <div style="display:flex; gap:28px; flex-wrap:wrap; align-items:center;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:500; color:#333;">
+            <input type="radio" name="cook" value="Veg" style="accent-color:#ff7a00; width:17px; height:17px; cursor:pointer;">
+            🥦 Veg
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:500; color:#333;">
+            <input type="radio" name="cook" value="Non-Veg" style="accent-color:#ff7a00; width:17px; height:17px; cursor:pointer;">
+            🍖 Non-Veg
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:500; color:#333;">
+            <input type="radio" name="cook" value="Both" style="accent-color:#ff7a00; width:17px; height:17px; cursor:pointer;">
+            🍽️ Both
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <label id="languagesLabel">Languages Known</label>
+    <div class="checkbox-group">
+      <label><input type="checkbox" name="language" value="English"> English</label>
+      <label><input type="checkbox" name="language" value="Hindi"> Hindi</label>
+      <label><input type="checkbox" name="language" value="Telugu"> Telugu</label>
+      <label><input type="checkbox" name="language" value="Urdu"> Urdu</label>
+    </div>
+
+    <label id="addressLabel">Address</label>
+    <input id="house"  placeholder="House No">
+    <input id="street" placeholder="Street / Colony">
+    <input id="warea"  placeholder="Locality / Area (e.g. Kukatpally)" required>
+
+    <label id="experienceLabel">Experience (Years)</label>
+    <input id="exp" type="number" min="0" max="50" placeholder="e.g. 3">
+
+    <label id="availabilityLabel">Availability Status</label>
+    <select id="availability">
+      <option value="Available">🟢 Available</option>
+      <option value="Busy">🟡 Busy</option>
+      <option value="Emergency Only">🔴 Emergency Only</option>
+    </select>
+
+    <label id="photoLabel">Profile Photo</label>
+    <input type="file" id="photo" accept="image/*">
+
+    <button id="registerButton" type="submit">Register Worker</button>
+
+  </form>
+</div>
+
+
+<!-- ── SUCCESS MODAL ── -->
+<div id="availModal" style="
+  display:none; position:fixed; top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.50); backdrop-filter:blur(4px);
+  z-index:2000; justify-content:center; align-items:center;">
+  <div style="
+    background:#fff; border-radius:22px; padding:44px 32px 36px;
+    width:360px; max-width:95vw; text-align:center;
+    box-shadow:0 24px 64px rgba(0,0,0,0.22);
+    animation: popIn 0.25s cubic-bezier(0.34,1.56,0.64,1);">
+
+    <style>
+      @keyframes popIn { from{transform:scale(0.82);opacity:0} to{transform:scale(1);opacity:1} }
+      @keyframes checkDraw { from{stroke-dashoffset:60} to{stroke-dashoffset:0} }
+    </style>
+
+    <!-- Animated checkmark circle -->
+    <div style="margin:0 auto 20px;width:80px;height:80px;">
+      <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="40" r="38" fill="#e8f5e9" stroke="#2e7d32" stroke-width="3"/>
+        <polyline points="22,42 35,55 58,28" stroke="#2e7d32" stroke-width="5"
+          stroke-linecap="round" stroke-linejoin="round"
+          stroke-dasharray="60" stroke-dashoffset="60"
+          style="animation:checkDraw 0.5s 0.2s ease forwards;"/>
+      </svg>
+    </div>
+
+    <h2 style="font-size:22px;font-weight:800;color:#1a1a1a;margin-bottom:8px;">
+      Registration Successful!
+    </h2>
+    <p style="font-size:14px;color:#555;margin-bottom:6px;">
+      Welcome to NeighborNet 🎉
+    </p>
+    <p style="font-size:13px;color:#888;margin-bottom:28px;">
+      Worker ID: <strong id="newWorkerId" style="color:#ff7a00;"></strong>
+    </p>
+
+    <button onclick="confirmAvailAndProceed()"
+      style="width:100%;padding:14px;background:#ff7a00;color:white;border:none;
+      border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;
+      transition:background 0.2s;">
+      Go to My Profile →
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TESSERACT.js — free in-browser OCR, no API key needed
+══════════════════════════════════════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<!-- ══════════════════════════════════════════════
+     SCRIPTS
+══════════════════════════════════════════════ -->
+<script>
+  // ── STATE ──────────────────────────────────────────────────
+  var _aadhaarVerified   = false;
+  var _verifiedAadhaar   = '';
+  var _verifiedName      = '';
+  var _aadhaarFileBase64 = null;
+  var _aadhaarMediaType  = 'image/jpeg';
+  var _ocrText           = '';      // raw OCR text from Tesseract
+  var _ocrNumbers        = [];      // 12-digit numbers found in image
+  var _ocrDone           = false;   // true once Tesseract finishes
+
+  // ── AADHAAR NUMBER SEGMENTS ────────────────────────────────
+  ['seg1','seg2','seg3'].forEach(function(id, idx, arr) {
+    var el = document.getElementById(id);
+    el.addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g, '');
+      if (this.value.length === 4) {
+        this.classList.add('filled');
+        if (idx < arr.length - 1) document.getElementById(arr[idx + 1]).focus();
+      } else {
+        this.classList.remove('filled');
+      }
+      checkVerifyBtn();
+    });
+    el.addEventListener('keydown', function(e) {
+      if (e.key === 'Backspace' && this.value === '' && idx > 0)
+        document.getElementById(arr[idx - 1]).focus();
+    });
+    el.addEventListener('paste', function(e) {
+      e.preventDefault();
+      var pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'');
+      if (pasted.length === 12) {
+        document.getElementById('seg1').value = pasted.slice(0,4);
+        document.getElementById('seg2').value = pasted.slice(4,8);
+        document.getElementById('seg3').value = pasted.slice(8,12);
+        ['seg1','seg2','seg3'].forEach(function(s) {
+          document.getElementById(s).classList.add('filled');
+        });
+        checkVerifyBtn();
+      }
+    });
+  });
+
+  function getAadhaarNumber() {
+    return (document.getElementById('seg1').value +
+            document.getElementById('seg2').value +
+            document.getElementById('seg3').value);
+  }
+
+  function checkVerifyBtn() {
+    var num     = getAadhaarNumber();
+    var hasFile = !!_aadhaarFileBase64;
+    var btn     = document.getElementById('verifyBtn');
+    // Enable only when 12 digits entered AND image accepted AND OCR done
+    btn.disabled = !(num.length === 12 && hasFile && _ocrDone);
+  }
+
+  // ── Extract all 12-digit Aadhaar-format numbers from text ──
+  function extractAadhaarNums(text) {
+    var normalized = text.replace(/(\d{4})\s+(\d{4})\s+(\d{4})/g, '$1$2$3');
+    var matches = normalized.match(/\b([2-9][0-9]{11})\b/g) || [];
+    return [...new Set(matches)];
+  }
+
+  // ── FILE HANDLING ──────────────────────────────────────────
+  function handleFileSelect(input) {
+    var file = input.files[0];
+    if (!file) return;
+
+    if (file.size > 3 * 1024 * 1024) {
+      showStatus('error', '⚠️ <div><strong>File Too Large</strong><br>Please upload an image under 3MB.</div>');
+      input.value = '';
+      return;
+    }
+
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var dataUrl = e.target.result;
+
+      document.getElementById('previewImg').src = dataUrl;
+      document.getElementById('previewBadge').textContent = '🔍 Reading card…';
+      document.getElementById('aadhaarPreview').style.display = 'block';
+      document.getElementById('uploadArea').style.display = 'none';
+
+      showStatus('loading', '<span class="av-spinner"></span> <div><strong>Reading Aadhaar Card…</strong><br>Scanning image for Aadhaar number. Please wait.</div>');
+
+      _aadhaarFileBase64 = null;
+      _ocrDone           = false;
+      _ocrText           = '';
+      _ocrNumbers        = [];
+      document.getElementById('verifyBtn').disabled = true;
+
+      runOCR(dataUrl, file);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ── Run Tesseract.js OCR on the image ──────────────────────
+  async function runOCR(dataUrl, file) {
+    try {
+      showStatus('loading', '<span class="av-spinner"></span> <div><strong>Scanning Aadhaar Card…</strong><br>Extracting number from image (this takes ~5 seconds).</div>');
+
+      const result = await Tesseract.recognize(dataUrl, 'eng', {
+        logger: function(m) {
+          if (m.status === 'recognizing text') {
+            var pct = Math.round((m.progress || 0) * 100);
+            showStatus('loading', '<span class="av-spinner"></span> <div><strong>Scanning…</strong> ' + pct + '% complete</div>');
+          }
+        }
+      });
+
+      _ocrText    = result.data.text || '';
+      _ocrNumbers = extractAadhaarNums(_ocrText);
+
+      // Check if it looks like an Aadhaar card
+      var hasAadhaarKeyword = /government\s+of\s+india|aadhaar|uidai/i.test(_ocrText);
+      var hasValidNumber    = _ocrNumbers.length > 0;
+
+      if (!hasValidNumber && !hasAadhaarKeyword) {
+        // Definitely not an Aadhaar card
+        document.getElementById('previewBadge').textContent = '❌ Not an Aadhaar Card';
+        document.getElementById('aadhaarPreview').style.borderColor = '#e53935';
+        showStatus('error',
+          '❌ <div><strong>Invalid Document — Not an Aadhaar Card</strong><br>' +
+          'No Aadhaar number found in the image. Please upload a clear front-side photo of your Aadhaar card.</div>'
+        );
+        setTimeout(function() { removeFile(); }, 4000);
+        return;
+      }
+
+      // Looks valid
+      _aadhaarFileBase64 = dataUrl;
+      _aadhaarMediaType  = file.type || 'image/jpeg';
+      _ocrDone           = true;
+
+      document.getElementById('previewBadge').textContent = '✅ Aadhaar Card Detected';
+      document.getElementById('aadhaarPreview').style.borderColor = '#4caf50';
+      showStatus('success',
+        '✅ <div><strong>Aadhaar Card Detected</strong><br>' +
+        (hasValidNumber ? 'Number found in image. ' : '') +
+        'Enter your 12-digit number above and click Verify.</div>'
+      );
+      checkVerifyBtn();
+
+    } catch(err) {
+      // OCR failed — still allow proceed, server does format check
+      _aadhaarFileBase64 = dataUrl;
+      _aadhaarMediaType  = file.type || 'image/jpeg';
+      _ocrDone           = true;
+      _ocrText           = '';
+      _ocrNumbers        = [];
+
+      document.getElementById('previewBadge').textContent = '📄 Image Uploaded';
+      showStatus('success',
+        '📄 <div><strong>Image Uploaded</strong><br>Could not scan text automatically. Make sure the number you enter matches the card.</div>'
+      );
+      checkVerifyBtn();
+    }
+  }
+
+  function removeFile() {
+    _aadhaarFileBase64 = null;
+    _ocrDone           = false;
+    _ocrText           = '';
+    _ocrNumbers        = [];
+    document.getElementById('aadhaarFile').value = '';
+    document.getElementById('aadhaarPreview').style.display = 'none';
+    document.getElementById('aadhaarPreview').style.borderColor = '';
+    document.getElementById('uploadArea').style.display = 'block';
+    document.getElementById('uploadArea').classList.remove('has-file');
+    hideStatus();
+    checkVerifyBtn();
+  }
+
+  // ── STATUS HELPERS ─────────────────────────────────────────
+  function showStatus(type, html) {
+    var el = document.getElementById('avStatus');
+    el.className = 'av-status ' + type;
+    el.innerHTML = html;
+    el.style.display = 'flex';
+  }
+  function hideStatus() {
+    document.getElementById('avStatus').style.display = 'none';
+  }
+
+  // ── MAIN VERIFY FUNCTION ───────────────────────────────────
+  async function verifyAadhaar() {
+    var aadhaarNum = getAadhaarNumber();
+
+    if (aadhaarNum.length !== 12) {
+      showStatus('error', '⚠️ Please enter a complete 12-digit Aadhaar number.');
+      return;
+    }
+    if (!_aadhaarFileBase64) {
+      showStatus('error', '⚠️ Please upload your Aadhaar card image.');
+      return;
+    }
+
+    // ── Client-side cross-check FIRST (instant, no server needed) ──
+    if (_ocrNumbers.length > 0) {
+      if (!_ocrNumbers.includes(aadhaarNum)) {
+        var masked = _ocrNumbers[0].slice(0,4) + ' XXXX ' + _ocrNumbers[0].slice(8,12);
+        showStatus('error',
+          '❌ <div><strong>Number Mismatch</strong><br>' +
+          'The number you entered does not match the Aadhaar card in the image (' + escHtml(masked) + ').<br>' +
+          'Please enter the correct 12-digit number shown on your card.</div>'
+        );
+        return;
+      }
+    }
+
+    var btn = document.getElementById('verifyBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="av-spinner"></span> Verifying…';
+    showStatus('loading', '<span class="av-spinner"></span> <div><strong>Verifying with UIDAI format…</strong></div>');
+
+    try {
+      var response = await fetch('verify_aadhaar.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          aadhaar_number: aadhaarNum,
+          image_base64:   _aadhaarFileBase64,
+          ocr_text:       _ocrText,
+          ocr_numbers:    _ocrNumbers
+        })
+      });
+
+      var data = await response.json();
+
+      if (data.success && data.verified) {
+        _aadhaarVerified = true;
+        _verifiedAadhaar = aadhaarNum;
+        _verifiedName    = data.name_found || '';
+
+        var formatted = aadhaarNum.slice(0,4) + ' ' + aadhaarNum.slice(4,8) + ' ' + aadhaarNum.slice(8,12);
+
+        showStatus('success',
+          '✅ <div><strong>Aadhaar Verified Successfully!</strong>' +
+          (data.name_found ? '<br>Name detected: <strong>' + escHtml(data.name_found) + '</strong>' : '') +
+          (data.dob_found  ? ' · DOB: ' + escHtml(data.dob_found) : '') +
+          '</div>'
+        );
+
+        document.getElementById('stepIndicator1').className = 'av-step done';
+        document.getElementById('stepIndicator1').querySelector('.av-step-circle').textContent = '✓';
+        document.getElementById('stepLine').className = 'av-step-line done';
+        document.getElementById('stepIndicator2').className = 'av-step active';
+
+        setTimeout(function() {
+          document.getElementById('aadhaarStep').style.display = 'none';
+          document.getElementById('workerFormBox').style.display = 'block';
+
+          var banner = document.getElementById('verifiedBanner');
+          banner.style.display = 'flex';
+          document.getElementById('verifiedNum').textContent = formatted;
+          if (_verifiedName)
+            document.getElementById('verifiedName').textContent = 'Detected name: ' + _verifiedName;
+
+          document.getElementById('verifiedAadhaarNum').value = aadhaarNum;
+
+          if (_verifiedName && !document.getElementById('wname').value)
+            document.getElementById('wname').value = _verifiedName;
+
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 1800);
+
+      } else {
+        showStatus('error',
+          '❌ <div><strong>Verification Failed</strong><br>' +
+          escHtml(data.message || 'Please check your Aadhaar number and image, then try again.') +
+          '</div>'
+        );
+        btn.disabled = false;
+        btn.innerHTML = 'Retry Verification →';
+      }
+
+    } catch (err) {
+      showStatus('error', '⚠️ <div><strong>Network Error</strong><br>Could not reach verification server.</div>');
+      btn.disabled = false;
+      btn.innerHTML = 'Retry Verification →';
+    }
+  }
+
+  function escHtml(s) {
+    if (!s) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── SUCCESS MODAL ───────────────────────────────────────────
+  function showAvailModal(workerId, phone) {
+    document.getElementById('newWorkerId').textContent = '#' + workerId;
+    document.getElementById('availModal').style.display = 'flex';
+  }
+
+  function confirmAvailAndProceed() {
+    window.location.href = 'worker_profile.html';
+  }
+
+  // ── UPDATE STEP INDICATOR WHEN REACHING FORM ──────────────
+  function markStep2Active() {
+    document.getElementById('stepIndicator2').className = 'av-step done';
+    document.getElementById('stepIndicator2').querySelector('.av-step-circle').textContent = '✓';
+    document.getElementById('stepIndicator3').className = 'av-step active';
+  }
+</script>
+
+<script src="script.js"></script>
+
+<!-- ══ AADHAAR PATCH — runs AFTER script.js to inject aadhaar_number ══
+     script.js attaches its own submit handler to #workerForm.
+     We replace it here so the aadhaar number is always sent.          -->
+<script>
+(function patchWorkerForm() {
+  var form = document.getElementById('workerForm');
+  if (!form) return;
+
+  // Remove all existing submit listeners by cloning the node
+  var fresh = form.cloneNode(true);
+  form.parentNode.replaceChild(fresh, form);
+
+  fresh.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    // ── Guard: must have passed Aadhaar verification ──────────
+    var aadhaarNum = document.getElementById('verifiedAadhaarNum')?.value.trim() || '';
+    if (!aadhaarNum) {
+      alert('⚠️ Please complete Aadhaar verification before registering.');
+      return;
+    }
+
+    // ── Build worker payload ──────────────────────────────────
+    var worker = {
+      aadhaar_number: aadhaarNum,
+      name:         document.getElementById('wname').value.trim(),
+      phone:        document.getElementById('wphone').value.trim(),
+      gender:       document.querySelector('input[name="gender"]:checked')?.value || '',
+      category:     document.getElementById('category').value,
+      cookType:     document.querySelector('input[name="cook"]:checked')?.value || '',
+      languages:    [...document.querySelectorAll('input[name="language"]:checked')].map(l => l.value),
+      house:        document.getElementById('house').value.trim(),
+      street:       document.getElementById('street').value.trim(),
+      area:         document.getElementById('warea').value.trim(),
+      experience:   parseInt(document.getElementById('exp').value) || 0,
+      availability: document.getElementById('availability').value
+    };
+
+    if (!worker.name || !worker.phone || !worker.category || !worker.area) {
+      alert('⚠️ Please fill in Name, Phone, Profession and Area.');
+      return;
+    }
+
+    var btn = document.getElementById('registerButton');
+    btn.disabled = true;
+    btn.textContent = 'Registering...';
+
+    // ── Read profile photo as base64 then submit ──────────────
+    var photoFile = document.getElementById('photo')?.files?.[0];
+    if (photoFile) {
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        worker.photo = ev.target.result; // base64 data URL
+        submitWorker(worker, btn);
+      };
+      reader.readAsDataURL(photoFile);
+    } else {
+      submitWorker(worker, btn);
+    }
+  });
+
+  function submitWorker(worker, btn) {
+    fetch('api.php?action=register_worker', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(worker)
+    })
+    .then(r => r.text())
+    .then(text => {
+      var data = JSON.parse(text);
+      if (data.success) {
+        var workerCache = {
+          id:           data.id,
+          name:         worker.name,
+          phone:        worker.phone,
+          gender:       worker.gender,
+          category:     worker.category,
+          cookType:     worker.cookType,
+          languages:    worker.languages.join(','),
+          house:        worker.house,
+          street:       worker.street,
+          area:         worker.area,
+          experience:   worker.experience,
+          availability: worker.availability,
+          photo:        data.photo || worker.photo || null
+        };
+        sessionStorage.setItem('registeredWorker', JSON.stringify(workerCache));
+        sessionStorage.setItem('user_role', 'worker');
+        if (typeof showAvailModal === 'function') {
+          showAvailModal(data.id, worker.phone || '');
+        } else {
+          alert('✅ Worker Registered Successfully! ID: ' + data.id);
+          window.location.href = 'worker_profile.html';
+        }
+      } else {
+        alert('❌ Error: ' + (data.error || data.message || 'Registration failed.'));
+        btn.disabled = false;
+        btn.textContent = 'Register Worker';
+      }
+    })
+    .catch(err => {
+      alert('❌ Network error: ' + err.message);
+      btn.disabled = false;
+      btn.textContent = 'Register Worker';
+    });
+  }
+})();
+</script>
+
+<script>
+function toggleCookType(val) {
+  var box = document.getElementById('cookType');
+  if (!box) return;
+  box.style.display = (val === 'Cook') ? 'block' : 'none';
+  if (val !== 'Cook') {
+    document.querySelectorAll('input[name="cook"]').forEach(function(r){ r.checked = false; });
+  }
+}
+</script>
+</body>
+</html>

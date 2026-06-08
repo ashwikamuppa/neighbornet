@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeighborNet</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    /* ── top bar ── */
+    .top-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 24px;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 1px 8px rgba(200,100,30,0.10);
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+    #langSelect {
+      font-size: 13px; padding: 6px 10px;
+      border-radius: 8px; border: 1px solid #ddd;
+      background: #fff; cursor: pointer;
+    }
+    /* login / logout buttons */
+    .auth-btn {
+      font-size: 13px; font-weight: 700;
+      padding: 7px 16px; border-radius: 20px;
+      border: none; cursor: pointer;
+      font-family: inherit; transition: 0.2s;
+    }
+    .btn-login    { background: #ff7a00; color: #fff; }
+    .btn-login:hover  { background: #e06a00; }
+    .btn-logout   { background: #f0f0f0; color: #333; }
+    .btn-logout:hover { background: #ddd; }
+    .btn-register { background: #fff3e6; color: #ff7a00; border: 1.5px solid #ff7a00; }
+    .btn-register:hover { background: #ff7a00; color: #fff; }
+    #userGreeting { font-size: 13px; color: #555; font-weight: 600; }
+    .admin-contact-btn {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700;
+      padding: 7px 14px; border-radius: 20px;
+      background: #fff3e6; color: #ff7a00;
+      border: 1.5px solid #ff7a00;
+      cursor: pointer; text-decoration: none;
+      font-family: inherit; transition: 0.2s;
+      white-space: nowrap;
+    }
+    .admin-contact-btn:hover { background: #ff7a00; color: #fff; }
+
+    /* ── welcome ── */
+    .welcome-container { max-width: 480px; }
+    .tagline {
+      font-size: 14px;
+      color: #ff7a00;
+      font-weight: 700;
+      margin: -10px 0 20px;
+      letter-spacing: 0.2px;
+    }
+
+    /* ── map modal ── */
+    #mapContainer {
+      width: 100%; height: 300px;
+      border-radius: 12px; margin: 10px 0;
+      border: 2px solid #e0d6cc; z-index: 0;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+    }
+    #locationDisplay {
+      font-size: 12px; color: #444;
+      margin: 8px 0; min-height: 0;
+      word-break: break-word;
+      background: #fff8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      border: 1px solid #ffe0b2;
+      display: none;
+    }
+    #locationDisplay.visible { display: block; }
+    #mapSearchWrap {
+      position: relative; margin-bottom: 8px;
+    }
+    #mapSearchInput {
+      width: 100%; box-sizing: border-box;
+      padding: 10px 46px 10px 12px;
+      border-radius: 10px; border: 1.5px solid #ddd;
+      font-size: 13px; font-family: inherit;
+      outline: none; transition: 0.2s;
+    }
+    #mapSearchInput:focus { border-color: #ff7a00; }
+    #mapSearchBtn {
+      position: absolute; right: 0; top: 0; bottom: 0;
+      width: 42px;
+      background: linear-gradient(135deg, #ff7a00, #e06000);
+      color: #fff; border: none; cursor: pointer;
+      border-radius: 0 10px 10px 0;
+      font-size: 16px; padding: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: 0.2s;
+    }
+    #mapSearchBtn:hover { background: linear-gradient(135deg, #e06000, #c05000); }
+    #mapSearchResults {
+      position: absolute; top: 100%; left: 0; right: 0; z-index: 9999;
+      background: #fff; border-radius: 10px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+      max-height: 180px; overflow-y: auto;
+      display: none;
+    }
+    #mapSearchResults.open { display: block; }
+    .map-result-item {
+      padding: 9px 12px; font-size: 12px; cursor: pointer;
+      border-bottom: 1px solid #f0f0f0; line-height: 1.4;
+    }
+    .map-result-item:hover { background: #fff8f0; color: #ff7a00; }
+    #gpsBtn {
+      background: linear-gradient(135deg, #1565c0, #1976d2);
+      color: #fff;
+      margin-top: 8px; padding: 10px;
+      font-size: 13px; border: none;
+      border-radius: 10px; cursor: pointer;
+      width: 100%; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: 0.2s;
+    }
+    #gpsBtn:hover { background: linear-gradient(135deg, #0d47a1, #1565c0); transform: translateY(-1px); }
+    .modal-box { width: 400px; max-width: 96vw; }
+
+    /* ── login modal ── */
+    #loginModal .modal-box { width: 360px; max-width: 96vw; }
+    .auth-tabs { display: flex; gap: 4px; background: #f5f2ee; border-radius: 8px; padding: 4px; margin-bottom: 18px; }
+    .auth-tab {
+      flex: 1; padding: 8px; border: none; border-radius: 6px;
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      cursor: pointer; background: transparent; color: #888; transition: 0.2s;
+    }
+    .auth-tab.active { background: #fff; color: #ff7a00; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .auth-panel { display: none; }
+    .auth-panel.active { display: block; }
+    .auth-field { margin-bottom: 12px; text-align: left; }
+    .auth-field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #333; }
+    .auth-field input, .auth-field select {
+      width: 100%; box-sizing: border-box;
+      padding: 9px 12px; border-radius: 8px;
+      border: 1.5px solid #ddd; font-size: 13px;
+      font-family: inherit; outline: none; transition: 0.2s;
+    }
+    .auth-field input:focus, .auth-field select:focus { border-color: #ff7a00; }
+    .auth-submit {
+      width: 100%; padding: 11px; background: #ff7a00; color: #fff;
+      border: none; border-radius: 8px; font-size: 14px; font-weight: 700;
+      font-family: inherit; cursor: pointer; margin-top: 4px; transition: 0.2s;
+    }
+    .auth-submit:hover { background: #e06a00; }
+    .auth-submit:disabled { background: #ccc; cursor: not-allowed; }
+    .auth-msg {
+      border-radius: 8px; padding: 9px 12px;
+      font-size: 12.5px; font-weight: 600;
+      margin-bottom: 12px; display: none;
+    }
+    .auth-msg.error   { background: #ffebee; color: #c62828; display: block; }
+    .auth-msg.success { background: #e8f5e9; color: #2e7d32; display: block; }
+  
+    .role-card-illu { width: 100%; display: flex; justify-content: center; align-items: center; }
+    .role-card { padding: 16px 12px 20px; }
+
+</style>
+</head>
+<body>
+
+<!-- ── TOP BAR ── -->
+<div class="top-bar">
+  <select id="langSelect">
+    <option value="en">🌐 English</option>
+    <option value="hi">हिंदी</option>
+    <option value="te">తెలుగు</option>
+    <option value="ur">اردو</option>
+  </select>
+
+  <a href="tel:7386718314" class="admin-contact-btn" title="Contact Administrator">
+    📞 Admin
+  </a>
+
+  <!-- shown when NOT logged in -->
+  <div id="authButtons">
+    <button class="auth-btn btn-login"    onclick="openLoginModal('login')">Login</button>
+    <button class="auth-btn btn-register" onclick="openLoginModal('register')">Register</button>
+  </div>
+
+  <!-- shown when logged in -->
+  <div id="userBar" style="display:none; align-items:center; gap:10px;">
+    <span id="userGreeting"></span>
+    <button class="auth-btn btn-logout" onclick="doLogout()">Logout</button>
+  </div>
+</div>
+
+<!-- ── WELCOME BOX ── -->
+<div class="welcome-container">
+  <div class="logo-box">🏡</div>
+  <h1 id="title">Welcome to NeighborNet</h1>
+  <p class="tagline" id="tagline">Your local help, just a click away</p>
+  <p id="subtitle" class="subtitle">How would you like to use this platform?</p>
+
+  <div class="role-cards">
+    <div class="role-card" onclick="customerRole()">
+      <div class="role-card-illu" style="font-size:72px;line-height:1;padding:10px 0;">🙋</div>
+      <h3 id="customerCardTitle">I need a service</h3>
+      <p id="customerCardText">Find verified local workers</p>
+    </div>
+    <div class="role-card" onclick="workerRole()">
+      <div class="role-card-illu" style="font-size:72px;line-height:1;padding:10px 0;">👷</div>
+      <h3 id="workerCardTitle">I am a worker</h3>
+      <p id="workerCardText">Register to offer services</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── ADDRESS / MAP MODAL ── -->
+<div id="addressBox" class="modal" style="display:none;">
+  <div class="modal-box">
+    <h3 id="addressTitle">📍 Enter Your Address</h3>
+    <input id="chouse" placeholder="House No (optional)" style="margin-bottom:8px;">
+    <input id="cstreet" placeholder="Street / Colony (optional)" style="margin-bottom:10px;">
+    <p style="font-size:13px;color:#555;margin:0 0 6px;font-weight:600;">🗺️ Search or click on the map:</p>
+    <div id="mapSearchWrap">
+      <input id="mapSearchInput" placeholder="Search area, locality, landmark…" autocomplete="off">
+      <button id="mapSearchBtn" onclick="searchMapLocation()">🔍</button>
+      <div id="mapSearchResults"></div>
+    </div>
+    <div id="mapContainer"></div>
+    <div id="locationDisplay"></div>
+    <input type="hidden" id="confirmedLocality" value="">
+    <button id="gpsBtn" onclick="detectMyLocation()">📡 Use My GPS Location</button>
+    <button onclick="saveAddress()"
+      style="background:linear-gradient(135deg,#2e7d32,#388e3c);color:#fff;margin-top:8px;padding:11px;width:100%;border:none;border-radius:10px;cursor:pointer;font-size:14px;font-weight:700;transition:0.2s;">
+      ✅ Confirm &amp; Continue
+    </button>
+    <button onclick="document.getElementById('addressBox').style.display='none'"
+      style="background:#f0f0f0;color:#666;margin-top:6px;padding:9px;width:100%;border:none;border-radius:10px;cursor:pointer;font-size:13px;">
+      ✖ Cancel
+    </button>
+  </div>
+</div>
+
+<!-- ── LOGIN / REGISTER MODAL ── -->
+<div id="loginModal" class="modal" style="display:none;">
+  <div class="modal-box">
+    <h3 style="color:#ff7a00;margin-bottom:14px;">🏡 NeighborNet</h3>
+
+    <!-- Tab switcher -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin"    onclick="switchAuthTab('login')">Login</button>
+      <button class="auth-tab"        id="tabRegister" onclick="switchAuthTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN PANEL -->
+    <div class="auth-panel active" id="panelLogin">
+      <div class="auth-msg" id="loginMsg"></div>
+      <div class="auth-field">
+        <label>Email or Phone</label>
+        <input type="text" id="loginId" placeholder="you@example.com or 9876543210">
+      </div>
+      <div class="auth-field">
+        <label>Password</label>
+        <input type="password" id="loginPwd" placeholder="••••••••">
+      </div>
+      <button class="auth-submit" id="loginBtn" onclick="doLogin()">Login</button>
+    </div>
+
+    <!-- REGISTER PANEL -->
+    <div class="auth-panel" id="panelRegister">
+      <div class="auth-msg" id="registerMsg"></div>
+      <div class="auth-field">
+        <label>Full Name</label>
+        <input type="text" id="regName" placeholder="Ravi Kumar">
+      </div>
+      <div class="auth-field">
+        <label>Email <span style="font-weight:400;color:#999">(optional if phone given)</span></label>
+        <input type="email" id="regEmail" placeholder="you@example.com">
+      </div>
+      <div class="auth-field">
+        <label>Phone <span style="font-weight:400;color:#999">(optional if email given)</span></label>
+        <input type="tel" id="regPhone" placeholder="9876543210">
+      </div>
+      <div class="auth-field">
+        <label>Password <span style="font-weight:400;color:#999">(min 6 chars)</span></label>
+        <input type="password" id="regPwd" placeholder="••••••••">
+      </div>
+      <div class="auth-field">
+        <label>I am a…</label>
+        <select id="regRole">
+          <option value="customer">Customer — I need services</option>
+          <option value="worker">Worker — I provide services</option>
+        </select>
+      </div>
+      <button class="auth-submit" id="registerBtn" onclick="doRegister()">Create Account</button>
+    </div>
+
+    <button onclick="document.getElementById('loginModal').style.display='none'"
+      style="width:100%;margin-top:10px;padding:8px;background:#f0f0f0;border:none;border-radius:8px;cursor:pointer;font-size:13px;color:#555;">
+      ✖ Close
+    </button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
+<script>
+// ── AUTH MODAL HELPERS ────────────────────────────────────────
+function openLoginModal(tab) {
+  document.getElementById('loginModal').style.display = 'flex';
+  switchAuthTab(tab || 'login');
+}
+function switchAuthTab(tab) {
+  ['login','register'].forEach(t => {
+    document.getElementById('panel' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+    document.getElementById('tab'   + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+  });
+  document.getElementById('loginMsg').className    = 'auth-msg';
+  document.getElementById('registerMsg').className = 'auth-msg';
+}
+
+// ── LOGIN ─────────────────────────────────────────────────────
+async function doLogin() {
+  const identifier = document.getElementById('loginId').value.trim();
+  const password   = document.getElementById('loginPwd').value.trim();
+  const msg = document.getElementById('loginMsg');
+  const btn = document.getElementById('loginBtn');
+  msg.className = 'auth-msg';
+  if (!identifier || !password) { msg.className='auth-msg error'; msg.textContent='Fill in all fields.'; return; }
+  btn.disabled = true; btn.textContent = 'Logging in…';
+  try {
+    const res  = await fetch('auth.php?action=login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({identifier, password}) });
+    const data = await res.json();
+    if (data.success) {
+      sessionStorage.setItem('user_name', data.user.name);
+      sessionStorage.setItem('user_role', data.user.role);
+      updateAuthUI(data.user);
+      document.getElementById('loginModal').style.display = 'none';
+    } else {
+      msg.className = 'auth-msg error'; msg.textContent = data.message;
+    }
+  } catch(e) { msg.className='auth-msg error'; msg.textContent='Connection error.'; }
+  finally { btn.disabled=false; btn.textContent='Login'; }
+}
+
+// ── REGISTER ──────────────────────────────────────────────────
+async function doRegister() {
+  const name     = document.getElementById('regName').value.trim();
+  const email    = document.getElementById('regEmail').value.trim();
+  const phone    = document.getElementById('regPhone').value.trim();
+  const password = document.getElementById('regPwd').value.trim();
+  const role     = document.getElementById('regRole').value;
+  const msg = document.getElementById('registerMsg');
+  const btn = document.getElementById('registerBtn');
+  msg.className = 'auth-msg';
+  if (!name)             { msg.className='auth-msg error'; msg.textContent='Name is required.'; return; }
+  if (!email && !phone)  { msg.className='auth-msg error'; msg.textContent='Provide email or phone.'; return; }
+  if (password.length<6) { msg.className='auth-msg error'; msg.textContent='Password must be 6+ chars.'; return; }
+  btn.disabled=true; btn.textContent='Creating…';
+  try {
+    const res  = await fetch('auth.php?action=register', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name,email,phone,password,role}) });
+    const data = await res.json();
+    if (data.success) {
+      msg.className='auth-msg success'; msg.textContent='✅ Account created! Logging you in…';
+      sessionStorage.setItem('user_name', data.user.name);
+      sessionStorage.setItem('user_role', data.user.role);
+      setTimeout(() => { updateAuthUI(data.user); document.getElementById('loginModal').style.display='none'; }, 900);
+    } else {
+      msg.className='auth-msg error'; msg.textContent=data.message;
+    }
+  } catch(e) { msg.className='auth-msg error'; msg.textContent='Connection error.'; }
+  finally { btn.disabled=false; btn.textContent='Create Account'; }
+}
+
+// ── LOGOUT ────────────────────────────────────────────────────
+async function doLogout() {
+  await fetch('auth.php?action=logout');
+  sessionStorage.removeItem('user_name');
+  sessionStorage.removeItem('user_role');
+  updateAuthUI(null);
+}
+
+// ── UI STATE ──────────────────────────────────────────────────
+function updateAuthUI(user) {
+  const authButtons = document.getElementById('authButtons');
+  const userBar     = document.getElementById('userBar');
+  const greeting    = document.getElementById('userGreeting');
+  if (user) {
+    authButtons.style.display = 'none';
+    userBar.style.display     = 'flex';
+    greeting.textContent      = '👋 ' + user.name;
+  } else {
+    authButtons.style.display = 'flex';
+    userBar.style.display     = 'none';
+    greeting.textContent      = '';
+  }
+}
+
+// ── CHECK SESSION ON LOAD ─────────────────────────────────────
+async function checkSession() {
+  try {
+    const res  = await fetch('auth.php?action=session');
+    const data = await res.json();
+    if (data.logged_in && data.user) {
+      sessionStorage.setItem('user_name', data.user.name);
+      sessionStorage.setItem('user_role', data.user.role);
+      updateAuthUI(data.user);
+    } else {
+      // restore from sessionStorage if PHP session expired
+      const name = sessionStorage.getItem('user_name');
+      if (name) updateAuthUI({ name, role: sessionStorage.getItem('user_role') });
+    }
+  } catch(e) {
+    const name = sessionStorage.getItem('user_name');
+    if (name) updateAuthUI({ name, role: sessionStorage.getItem('user_role') });
+  }
+}
+
+// Enter key support in modal
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (document.getElementById('panelLogin').classList.contains('active') &&
+      document.getElementById('loginModal').style.display === 'flex') doLogin();
+  if (document.getElementById('panelRegister').classList.contains('active') &&
+      document.getElementById('loginModal').style.display === 'flex') doRegister();
+});
+
+window.addEventListener('load', checkSession);
+</script>
+
+</body>
+</html>

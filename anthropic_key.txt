@@ -1,0 +1,49 @@
+1.6 Project Objectives:
+
+The primary motivation behind the development of NeighborNet Project entails the development of a web-based community service directory that will help in connecting users with reliable local service providers in their neighborhoods. The objective of the platform is to ease the process of locating local service providers by organizing the service providers' information and making searches based on location possible while at the same time providing the user with credible and reliable information. The platform increases the convenience of users while helping local service providers connect with their customers in the localities.
+
+Project Objective 1: Developing a NeighborNet Web-Based Community Service Directory
+
+The objective is to create a convenient web portal where the information about different community service providers can be organized.
+
+Project Objective 2: Making Searches Based on Profession and Locality Possible
+
+The objective is to make it easy for users to locate the desired services based on profession and locality.
+
+Project Objective 3: Providing Verified Information About Local Service Providers
+
+The objective is to provide reliable information about local service providers that have been verified.
+
+
+
+1.7 Methodology:
+
+NeighborNet is a well-organized platform that provides its users with the ability to locate legitimate service providers within the community. The process starts with visiting the Neighbor Net platform followed by checking whether the current user has any active session on the platform. In case there is no active session, users have to register themselves or provide login details. Then the system sends them to specific dashboards according to their roles – customer or worker. After that workers go through the registration process including profile creation and Aadhaar verification in order to make sure that they are reliable. Customers can look for workers who offer certain services in the area of interest.
+
+  
+
+Fig. 1.7.1 Methodology
+
+  
+
+1.7.1 User Session Check
+
+During user visits to the NeighborNet platform, the first thing that should be done is performing the user session check. This step allows us to redirect the user to his/her dashboard in case there is an active session. If the user does not have any active session, he/she is prompted to enter some actions like registration and login.
+
+1.7.2 User Registration and Login
+
+Users can create a new account using the registration form, providing personal data and choosing one of two roles: customer and worker. Existing users can simply log in using their credentials which will be compared to data saved in the database along with passwords. Once a user enters correct credentials, a new session will be created and his/her role will be saved.
+
+1.7.3 Role-Based Dashboard Navigation
+
+Once a user logged in successfully into the system, he/she will be redirected to the dashboard of his choice depending on his role. In other words, customers will be forwarded to the customer dashboard while workers will be sent to the profile page of theirs.
+
+1.7.4 Worker Profile Registration and Aadhaar Verification
+
+Before making themselves available for searching, workers should perform profile registration that includes several steps among which Aadhaar verification is considered to be important. The process of verification is performed using some advanced AI algorithms which ensure the reliability of each service provider.
+
+1.7.5 Service Search and Worker Display
+
+Customers can search for workers offering particular services at certain locations. After executing the search query, the system looks up the relevant workers in the database and shows them on the screen as cards including phone numbers of workers for direct communication.
+
+1.7.6 Logout and Session Management
